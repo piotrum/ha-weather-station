@@ -11,8 +11,11 @@ oraz Twoje czujniki wewnętrzne.
 | `preview/index.html` | Podgląd wizualny (statyczny, dane demonstracyjne). Otwórz dwuklikiem w przeglądarce — nic nie instalujesz. |
 | `pogoda-dashboard.yaml` | Gotowa konfiguracja dashboardu (3 widoki: Stacja / 5 dni / Czujniki). |
 | `templates.yaml` | Sensory szablonowe z prognozą Met.no (godzinową i dzienną) — potrzebne do wykresów. |
+| `themes/pogoda-panel.yaml` | Motyw dla małego ekranu dotykowego: mniejsze karty, ikony i typografia (sekcja 8). |
 
-Zakładki w podglądzie: **Stacja**, **5 dni**, **Czujniki**.
+Zakładki w podglądzie: **Stacja**, **5 dni**, **Czujniki**. Obok zakładek są przyciski
+**800×480 / 1024×600 / 1280×800** — makieta renderuje się wtedy dokładnie w takim oknie, z innymi
+rozmiarami ikon, wykresu i paddingów (sekcja 8).
 
 ## 1. Podgląd
 
@@ -144,6 +147,66 @@ Jeśli któraś opcja karty nie istnieje w Twojej wersji, usuń tylko tę linię
   nadpisywać Twojego.
 - 1024 × 600: układ jest dwukolumnowy u góry i pełnej szerokości u dołu — dokładnie jak na zdjęciu.
 - Wyłącz wygaszanie ekranu i ustaw odświeżanie strony po restarcie HA.
+
+
+## 8. Mały ekran dotykowy (Raspberry Pi)
+
+### Rozdzielczość panelu przez SSH
+
+```bash
+cat /sys/class/graphics/fb0/virtual_size     # np. 1024,600
+cat /sys/class/graphics/fb0/modes            # np. U:1024x600p-0
+```
+
+Działa też na HAOS. Gdy Pi ma pulpit:
+
+```bash
+xrandr --current | grep ' connected'                       # X11
+wlr-randr                                                  # Wayland / labwc (Pi OS Bookworm)
+tvservice -s                                               # stary firmware Pi
+for f in /sys/class/drm/card*-*/modes; do echo "== $f"; head -1 "$f"; done
+```
+
+`virtual_size` podaje `szerokość,wysokość` w pikselach — to wartość, pod którą dobieramy skalę.
+
+### Motyw `pogoda-panel`
+
+1. Zapisz `themes/pogoda-panel.yaml` jako `/config/themes/pogoda-panel.yaml`.
+2. W `configuration.yaml`:
+
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+
+3. Restart HA, potem **na panelu**: Profil (nazwa użytkownika w pasku bocznym) → **Motyw** →
+   `pogoda-panel`. Motyw jest per użytkownik, więc telefon i komputer zostają bez zmian.
+
+Co robi: `--ha-card-padding-scale: 0.65`, `--mdc-icon-size: 18px`, mniejsza typografia
+(`--ha-font-size-*`), niższy nagłówek (44 px), promień kart 14 px i kolory z makiety.
+
+### Dopieszczenie pojedynczych kart
+
+Gdy motyw to za mało (np. za duży zegar albo etykiety na wykresie), dopisz `card_mod` do karty:
+
+```yaml
+card_mod:
+  style: |
+    ha-card { --mdc-icon-size: 16px; }
+    .clock { font-size: 54px; }
+    .apexcharts-datalabel { font-size: 10px; }
+```
+
+Na ekranie 800 × 480 zegar z sekundami bywa zbyt szeroki — wtedy w karcie zegara usuń sekundy,
+ustaw `time_format: 24` i zmniejsz `.clock`, albo przenieś zegar nad kartę pogody (jeden wiersz
+`type: grid`, `columns: 1`).
+
+### Kiosk na tablecie
+
+- `kiosk-mode` (HACS) albo `browser_mod`: ukrycie paska bocznego i nagłówka zostawia ~40 px
+  więcej wysokości, co na 480 px ma znaczenie.
+- Fully Kiosk Browser: *Web content zoom* 100 %, *Fullscreen*.
+- Adres z sekcji 5A: `http://<twoj-ha>:8123/pogoda-stacja/0`.
 
 ## Czego nie ma w tej wersji
 

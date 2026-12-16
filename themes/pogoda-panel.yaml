@@ -1,0 +1,48 @@
+# ============================================================
+#  Motyw "pogoda-panel" - wersja pod maly ekran dotykowy
+# ------------------------------------------------------------
+#  Instalacja:
+#    1. Zapisz jako /config/themes/pogoda-panel.yaml
+#    2. W configuration.yaml:
+#         frontend:
+#           themes: !include_dir_merge_named themes
+#    3. Restart HA, potem na PANELU: Profil (Twoja nazwa w pasku
+#       bocznym) -> Motyw -> pogoda-panel
+#
+#  Motyw dziala per uzytkownik, wiec zmiany dotkna tylko panelu,
+#  a nie telefonu i komputera.
+# ============================================================
+
+pogoda-panel:
+  # --- skala: karty, ikony, typografia ---------------------
+  ha-card-border-radius: "14px"
+  ha-card-padding-scale: "0.65"
+  ha-card-header-font-size: "15px"
+  mdc-icon-size: "18px"
+  state-icon-size: "18px"
+  header-height: "44px"
+  ha-font-family-body: "Roboto, 'Segoe UI', system-ui, sans-serif"
+  ha-font-size-xs: "10px"
+  ha-font-size-s: "12px"
+  ha-font-size-m: "13px"
+  ha-font-size-l: "15px"
+  ha-font-size-xl: "18px"
+  ha-font-size-2xl: "21px"
+  ha-font-size-3xl: "26px"
+
+  # --- kolory zgodne z podgladem ---------------------------
+  primary-color: "#5aa9ff"
+  accent-color: "#f0b74f"
+  primary-background-color: "#0a0e14"
+  secondary-background-color: "#111823"
+  card-background-color: "#182231"
+  ha-card-background: "#182231"
+  primary-text-color: "#e9f0f8"
+  secondary-text-color: "#8b9aad"
+  disabled-text-color: "#5f7183"
+  divider-color: "rgba(255, 255, 255, 0.08)"
+  ha-card-box-shadow: "0 8px 22px rgba(0, 0, 0, 0.35)"
+  mdc-theme-surface: "#182231"
+  sidebar-background-color: "#0f1620"
+  app-header-background-color: "#111823"
+  app-header-text-color: "#e9f0f8"
