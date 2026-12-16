@@ -12,11 +12,38 @@ oraz Twoje czujniki wewnętrzne.
 | `pogoda-dashboard.yaml` | Gotowa konfiguracja dashboardu (3 widoki: Stacja / 5 dni / Czujniki). |
 | `templates.yaml` | Sensory szablonowe z prognozą Met.no (godzinową i dzienną) — potrzebne do wykresów. |
 | `themes/pogoda-panel.yaml` | Motyw HA pod panel 1024 × 600 / 169 ppi: mniejsze karty, ikony i typografia (sekcja 8). |
+| `docs/preview/*.png` | Zrzuty makiety przy 1024 × 600 i 800 × 480 (niżej). |
 
 Zakładki w podglądzie: **Stacja**, **5 dni**, **Czujniki**. Nad makietą są przyciski
 **800×480 / 1024×600 · 7″ / 1280×800**, przełącznik **Kiosk** i **miernik mieszczenia się**, który
 podaje, ile pikseli wysokości zajmuje widok i ile zostało zapasu. Makieta renderuje się dokładnie
 w oknie wybranej rozdzielczości, z innymi rozmiarami ikon, wykresu i paddingów (sekcja 8).
+
+## Zrzuty ekranu
+
+Renderowane w Chromium z `preview/index.html` przy **1024 × 600 px** (panel 7″, 169 ppi), skala 2×
+dla ostrości. To jest dokładnie ten układ, który zobaczysz na panelu — te same proporcje, paddingi
+i rozmiary czcionek, tylko dane demonstracyjne.
+
+**Stacja** — z nagłówkiem i paskiem bocznym HA (560 px na treść):
+
+![Widok Stacja przy 1024 × 600](docs/preview/panel7-stacja.png)
+
+**Stacja w kiosku** — bez pasków HA, pełne 600 px wysokości:
+
+![Widok Stacja w trybie kiosk](docs/preview/panel7-kiosk-stacja.png)
+
+**5 dni**:
+
+![Widok 5 dni](docs/preview/panel7-5-dni.png)
+
+**Czujniki**:
+
+![Widok Czujniki](docs/preview/panel7-czujniki.png)
+
+**Dla porównania 800 × 480** (preset `compact`, 5″):
+
+![Widok Stacja przy 800 × 480](docs/preview/panel5-stacja.png)
 
 ## 1. Podgląd
 
