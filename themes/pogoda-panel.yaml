@@ -1,0 +1,57 @@
+# ============================================================
+#  Motyw "pogoda-panel" - wersja pod panel 7" 1024 x 600 px
+# ------------------------------------------------------------
+#  Panel referencyjny: 1024 x 600 px, 169 ppi, ~6.06 x 3.55 cala
+#  (przekatna 7"). Gestosc 169 ppi to 1.76x wiecej niz przyjete
+#  w CSS 96 ppi, dlatego typografia jest wieksza niz domyslna
+#  Home Assistanta, a jednoczesnie mniejsza niz na tablecie.
+#
+#  Wartosci sa zsynchronizowane z presetem "panel7" w
+#  preview/index.html, ktory przy 1024 x 600 zajmuje 536 z 560 px
+#  (z naglowkiem HA) i 536 z 598 px (kiosk) - bez przewijania.
+#
+#  Instalacja:
+#    1. Zapisz jako /config/themes/pogoda-panel.yaml
+#    2. W configuration.yaml:
+#         frontend:
+#           themes: !include_dir_merge_named themes
+#    3. Restart HA, potem na PANELU: Profil (Twoja nazwa w pasku
+#       bocznym) -> Motyw -> pogoda-panel
+#
+#  Motyw dziala per uzytkownik, wiec zmiany dotkna tylko panelu,
+#  a nie telefonu i komputera.
+# ============================================================
+
+pogoda-panel:
+  # --- skala: karty, ikony, typografia ---------------------
+  ha-card-border-radius: "13px"
+  ha-card-padding-scale: "0.6"
+  ha-card-header-font-size: "14px"
+  mdc-icon-size: "17px"
+  state-icon-size: "17px"
+  header-height: "38px"
+  ha-font-family-body: "Roboto, 'Segoe UI', system-ui, sans-serif"
+  ha-font-size-xs: "10px"
+  ha-font-size-s: "11.5px"
+  ha-font-size-m: "12.5px"
+  ha-font-size-l: "14px"
+  ha-font-size-xl: "17px"
+  ha-font-size-2xl: "20px"
+  ha-font-size-3xl: "24px"
+
+  # --- kolory zgodne z podgladem ---------------------------
+  primary-color: "#5aa9ff"
+  accent-color: "#f0b74f"
+  primary-background-color: "#0a0e14"
+  secondary-background-color: "#111823"
+  card-background-color: "#182231"
+  ha-card-background: "#182231"
+  primary-text-color: "#e9f0f8"
+  secondary-text-color: "#8b9aad"
+  disabled-text-color: "#5f7183"
+  divider-color: "rgba(255, 255, 255, 0.08)"
+  ha-card-box-shadow: "0 8px 22px rgba(0, 0, 0, 0.35)"
+  mdc-theme-surface: "#182231"
+  sidebar-background-color: "#0f1620"
+  app-header-background-color: "#111823"
+  app-header-text-color: "#e9f0f8"

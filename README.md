@@ -1,6 +1,6 @@
 # Stacja pogodowa — dashboard Home Assistant
 
-Ciemny panel na tablet ścienny (1024 × 600) w układzie ze zdjęcia: karta bieżących warunków,
+Ciemny panel ścienny na ekran 7″ 1024 × 600 px w układzie ze zdjęcia: karta bieżących warunków,
 duży zegar z datą, wykres godzinowy z „pigułkami” temperatury + ikony i opady, prognoza 5-dniowa
 oraz Twoje czujniki wewnętrzne.
 
@@ -11,8 +11,12 @@ oraz Twoje czujniki wewnętrzne.
 | `preview/index.html` | Podgląd wizualny (statyczny, dane demonstracyjne). Otwórz dwuklikiem w przeglądarce — nic nie instalujesz. |
 | `pogoda-dashboard.yaml` | Gotowa konfiguracja dashboardu (3 widoki: Stacja / 5 dni / Czujniki). |
 | `templates.yaml` | Sensory szablonowe z prognozą Met.no (godzinową i dzienną) — potrzebne do wykresów. |
+| `themes/pogoda-panel.yaml` | Motyw HA pod panel 1024 × 600 / 169 ppi: mniejsze karty, ikony i typografia (sekcja 8). |
 
-Zakładki w podglądzie: **Stacja**, **5 dni**, **Czujniki**.
+Zakładki w podglądzie: **Stacja**, **5 dni**, **Czujniki**. Nad makietą są przyciski
+**800×480 / 1024×600 · 7″ / 1280×800**, przełącznik **Kiosk** i **miernik mieszczenia się**, który
+podaje, ile pikseli wysokości zajmuje widok i ile zostało zapasu. Makieta renderuje się dokładnie
+w oknie wybranej rozdzielczości, z innymi rozmiarami ikon, wykresu i paddingów (sekcja 8).
 
 ## 1. Podgląd
 
@@ -144,6 +148,124 @@ Jeśli któraś opcja karty nie istnieje w Twojej wersji, usuń tylko tę linię
   nadpisywać Twojego.
 - 1024 × 600: układ jest dwukolumnowy u góry i pełnej szerokości u dołu — dokładnie jak na zdjęciu.
 - Wyłącz wygaszanie ekranu i ustaw odświeżanie strony po restarcie HA.
+
+
+## 8. Panel 7" 1024 × 600 (Raspberry Pi)
+
+### Panel referencyjny
+
+Ten wariant jest dostrojony pod konkretny ekran: **1024 × 600 px, 169 ppi** — czyli 6,06 × 3,55 cala
+(przekątna 7"). Warto znać dwie konsekwencje tej gęstości:
+
+- **1 px ≈ 0,150 mm**, czyli 1 mm ≈ 6,65 px. Gęstość 169 ppi jest 1,76× wyższa niż referencyjne
+  96 ppi w CSS, więc tekst o tym samym numerze `px` jest tu fizycznie mniejszy niż na laptopie —
+  dlatego liczby (temperatura, zegar) są duże, a etykiety nie schodzą poniżej ~11 px.
+- **Wysokość jest dobrem rzadkim.** Nagłówek HA (38 px) i pasek boczny (50 px) zostawiają na treść
+  ~974 × 560 px. Kiosk (bez pasków) daje pełne 1024 × 600 px. Cały dashboard jest tak policzony,
+  żeby w obu wariantach obejść się **bez przewijania**.
+
+### Rozdzielczość panelu przez SSH
+
+```bash
+cat /sys/class/graphics/fb0/virtual_size     # np. 1024,600
+cat /sys/class/graphics/fb0/modes            # np. U:1024x600p-0
+```
+
+Działa też na HAOS. Gdy Pi ma pulpit:
+
+```bash
+xrandr --current | grep ' connected'                       # X11
+wlr-randr                                                  # Wayland / labwc (Pi OS Bookworm)
+tvservice -s                                               # stary firmware Pi
+for f in /sys/class/drm/card*-*/modes; do echo "== $f"; head -1 "$f"; done
+```
+
+`virtual_size` podaje `szerokość,wysokość` w pikselach — to wartość, pod którą dobieramy skalę.
+
+### Podgląd: presety, kiosk i miernik
+
+Nad makietą (nie w środku — żeby same nie zajmowały wysokości) są przyciski
+**800×480 / 1024×600 · 7″ / 1280×800**, przełącznik **Kiosk** i **miernik mieszczenia się**.
+Każdy preset to zestaw zmiennych CSS (`--temp-size`, `--clock-size`, `--chart`, `--pad`, `--gap`,
+`--spark`, `--radius`, `--*-font`, `--side-w`, `--topbar-h`) — podmiana liczb w jednym miejscu
+przeskalowuje całą makietę.
+
+- **Kiosk** ukrywa w makiecie pasek boczny i nagłówek HA — dokładnie to, co robi `kiosk-mode`.
+- **Miernik** podaje `zajęte / dostępne px` dla aktywnego widoku. Zielony = mieści się, czerwony =
+  treść się przewija. To jest ten sam pomiar, którym strojone były wartości poniżej.
+
+Zmierzone zapasy (widok **Stacja**, reszta widoków ma ich znacznie więcej):
+
+| Preset | Z nagłówkiem HA | Kiosk |
+|---|---|---|
+| 800 × 480 | 435 / 448 px (13 px zapasu) | 435 / 478 px (43 px) |
+| **1024 × 600 · 7″** | **536 / 560 px (24 px)** | **536 / 598 px (62 px)** |
+| 1280 × 800 | 719 / 750 px (31 px) | 719 / 798 px (79 px) |
+
+Jeśli miernik pokaże u Ciebie inną liczbę `dostępne` niż w tabeli, to znaczy, że przeglądarka na
+panelu skaluje stronę — patrz „Skalowanie w przeglądarce" niżej.
+
+### Motyw `pogoda-panel`
+
+1. Zapisz `themes/pogoda-panel.yaml` jako `/config/themes/pogoda-panel.yaml`.
+2. W `configuration.yaml`:
+
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+
+3. Restart HA, potem **na panelu**: Profil (nazwa użytkownika w pasku bocznym) → **Motyw** →
+   `pogoda-panel`. Motyw jest per użytkownik, więc telefon i komputer zostają bez zmian.
+
+Co robi: `--ha-card-padding-scale: 0.6`, `--mdc-icon-size: 17px`, typografia pod 169 ppi
+(`--ha-font-size-m: 12.5px`, `-l: 14px`, `-xl: 17px`), niższy nagłówek (38 px), promień kart 13 px
+i kolory z makiety. Wartości są zsynchronizowane z presetem `panel7` w podglądzie.
+
+### Co jeszcze zostało dostrojone pod 600 px
+
+W `pogoda-dashboard.yaml` (inaczej karty same zjadają wysokość):
+
+| Ustawienie | Było | Jest | Dlaczego |
+|---|---|---|---|
+| `.clock { font-size }` | 78 px | 54 px | 78 px + data + wiersz metadanych nie mieścił się w 600 px |
+| wykres godzinowy `chart.height` | 200 px | 118 px | pole wykresu + etykiety godzin + pigułki = 118 px |
+| wykres 5-dniowy `chart.height` | 230 px | 196 px | zostawia miejsce na 3 karty statystyk pod spodem |
+| `border-radius` kart (`card_mod`) | 18 px | 13 px | zgodność z motywem i mniejszą kartą |
+
+### Skalowanie w przeglądarce (najczęstsza pułapka)
+
+Panel 1024 × 600 ma sens tylko wtedy, gdy przeglądarka oddaje stronie **1024 px szerokości**.
+Sprawdź to na panelu w konsoli (`window.innerWidth`) albo po prostu odczytaj `dostępne` z miernika:
+
+- `dostępne ≈ 560` przy 1024 × 600 → jest idealnie (nagłówek HA widoczny).
+- `dostępne ≈ 598` → tryb kiosk, też dobrze.
+- `dostępne` wyraźnie mniejsze (np. 430) → przeglądarka skaluje stronę (zoom ≠ 100 %). W Fully
+  Kiosk Browser ustaw *Web content zoom* 100 %, a w Chromium nie podnoś
+  `--force-device-scale-factor` powyżej 1 — inaczej 1024 px fizyczne zamieni się w ~585 px CSS
+  i dashboard będzie musiał się przewijać.
+
+### Dopieszczenie pojedynczych kart
+
+Gdy motyw to za mało (np. za duży zegar albo etykiety na wykresie), dopisz `card_mod` do karty:
+
+```yaml
+card_mod:
+  style: |
+    ha-card { --mdc-icon-size: 15px; }
+    .clock { font-size: 48px; }
+    .apexcharts-datalabel { font-size: 10px; }
+```
+
+Zwiększasz `--chart` w podglądzie → tę samą wartość wpisz w `chart.height` karty, żeby makieta
+i HA zostały spójne.
+
+### Kiosk na panelu
+
+- `kiosk-mode` (HACS) albo `browser_mod`: ukrycie paska bocznego i nagłówka daje ~38 px więcej
+  wysokości i 50 px więcej szerokości.
+- Fully Kiosk Browser: *Web content zoom* 100 %, *Fullscreen*, wyłączony wygaszacz.
+- Adres z sekcji 5A: `http://<twoj-ha>:8123/pogoda-stacja/0`.
 
 ## Czego nie ma w tej wersji
 
