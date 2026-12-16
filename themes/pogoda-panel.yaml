@@ -1,6 +1,15 @@
 # ============================================================
-#  Motyw "pogoda-panel" - wersja pod maly ekran dotykowy
+#  Motyw "pogoda-panel" - wersja pod panel 7" 1024 x 600 px
 # ------------------------------------------------------------
+#  Panel referencyjny: 1024 x 600 px, 169 ppi, ~6.06 x 3.55 cala
+#  (przekatna 7"). Gestosc 169 ppi to 1.76x wiecej niz przyjete
+#  w CSS 96 ppi, dlatego typografia jest wieksza niz domyslna
+#  Home Assistanta, a jednoczesnie mniejsza niz na tablecie.
+#
+#  Wartosci sa zsynchronizowane z presetem "panel7" w
+#  preview/index.html, ktory przy 1024 x 600 zajmuje 536 z 560 px
+#  (z naglowkiem HA) i 536 z 598 px (kiosk) - bez przewijania.
+#
 #  Instalacja:
 #    1. Zapisz jako /config/themes/pogoda-panel.yaml
 #    2. W configuration.yaml:
@@ -15,20 +24,20 @@
 
 pogoda-panel:
   # --- skala: karty, ikony, typografia ---------------------
-  ha-card-border-radius: "14px"
-  ha-card-padding-scale: "0.65"
-  ha-card-header-font-size: "15px"
-  mdc-icon-size: "18px"
-  state-icon-size: "18px"
-  header-height: "44px"
+  ha-card-border-radius: "13px"
+  ha-card-padding-scale: "0.6"
+  ha-card-header-font-size: "14px"
+  mdc-icon-size: "17px"
+  state-icon-size: "17px"
+  header-height: "38px"
   ha-font-family-body: "Roboto, 'Segoe UI', system-ui, sans-serif"
   ha-font-size-xs: "10px"
-  ha-font-size-s: "12px"
-  ha-font-size-m: "13px"
-  ha-font-size-l: "15px"
-  ha-font-size-xl: "18px"
-  ha-font-size-2xl: "21px"
-  ha-font-size-3xl: "26px"
+  ha-font-size-s: "11.5px"
+  ha-font-size-m: "12.5px"
+  ha-font-size-l: "14px"
+  ha-font-size-xl: "17px"
+  ha-font-size-2xl: "20px"
+  ha-font-size-3xl: "24px"
 
   # --- kolory zgodne z podgladem ---------------------------
   primary-color: "#5aa9ff"

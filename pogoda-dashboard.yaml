@@ -47,7 +47,7 @@ views:
                   height: 100%;
                   background: linear-gradient(180deg, #1e2938, #182231);
                   border: 1px solid #22303f;
-                  border-radius: 18px;
+                  border-radius: 13px;
                 }
 
           # --- zegar + data ---
@@ -64,10 +64,10 @@ views:
                   height: 100%;
                   background: linear-gradient(180deg, #1e2938, #182231);
                   border: 1px solid #22303f;
-                  border-radius: 18px;
+                  border-radius: 13px;
                 }
                 .clock {
-                  font-size: 78px;
+                  font-size: 54px;
                   letter-spacing: -0.03em;
                 }
 
@@ -121,7 +121,7 @@ views:
             min: 0
         apex_config:
           chart:
-            height: 200
+            height: 118
           grid:
             show: false
           legend:
@@ -156,7 +156,7 @@ views:
             ha-card {
               background: linear-gradient(180deg, #1e2938, #182231);
               border: 1px solid #22303f;
-              border-radius: 18px;
+              border-radius: 13px;
             }
 
       # --- czujniki wewnętrzne ---
@@ -187,7 +187,7 @@ views:
                 ha-card {
                   background: linear-gradient(180deg, #1e2938, #182231);
                   border: 1px solid #22303f;
-                  border-radius: 18px;
+                  border-radius: 13px;
                 }
 
           - type: custom:mini-graph-card
@@ -206,7 +206,7 @@ views:
                 ha-card {
                   background: linear-gradient(180deg, #1e2938, #182231);
                   border: 1px solid #22303f;
-                  border-radius: 18px;
+                  border-radius: 13px;
                 }
 
   # ==========================================================
@@ -230,7 +230,7 @@ views:
             ha-card {
               background: linear-gradient(180deg, #1e2938, #182231);
               border: 1px solid #22303f;
-              border-radius: 18px;
+              border-radius: 13px;
             }
 
       - type: custom:apexcharts-card
@@ -257,7 +257,7 @@ views:
                 ]);
         apex_config:
           chart:
-            height: 230
+            height: 196
           legend:
             show: false
           grid:
@@ -276,7 +276,7 @@ views:
             ha-card {
               background: linear-gradient(180deg, #1e2938, #182231);
               border: 1px solid #22303f;
-              border-radius: 18px;
+              border-radius: 13px;
             }
 
   # ==========================================================
@@ -324,7 +324,7 @@ views:
             ha-card {
               background: linear-gradient(180deg, #1e2938, #182231);
               border: 1px solid #22303f;
-              border-radius: 18px;
+              border-radius: 13px;
             }
 
       - type: entities

@@ -29,8 +29,8 @@
   }
   .app {
     display: grid;
-    grid-template-columns: 54px 1fr;
-    grid-template-rows: 44px 1fr;
+    grid-template-columns: var(--side-w, 54px) 1fr;
+    grid-template-rows: var(--topbar-h, 44px) 1fr;
     min-height: 100vh;
     max-width: 1280px;
     margin: 0 auto;
@@ -226,10 +226,6 @@
   .meta-grid .v { text-align: right; color: #c6d6e6; font-variant-numeric: tabular-nums; }
   .spark { display: block; width: 100%; height: 42px; margin-top: 8px; }
 
-  .foot {
-    margin-top: 14px; font-size: 11.5px; color: var(--dim);
-    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  }
   .hidden { display: none; }
 
   @media (max-width: 720px) {
@@ -239,7 +235,14 @@
   }
 
   /* ---- skala pod rozdzielczosc panelu dotykowego ---- */
-  .stage { min-height: 100vh; display: grid; place-items: center; padding: 10px; }
+  .stage {
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; padding: 10px;
+  }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .controls .tab { font-size: 12.5px; }
+  .controls .hint { font-size: 11.5px; color: var(--dim); }
+  .note { margin: 0; max-width: 880px; text-align: center; font-size: 11.5px; color: var(--dim); }
   .frame { position: relative; }
   .device {
     position: absolute; top: 0; left: 0;
@@ -248,20 +251,50 @@
     border-radius: 10px;
     border: 1px solid #1b2430;
     box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+    --side-w: 54px; --topbar-h: 44px;
     --gap: 12px; --pad: 14px 16px; --temp-size: 56px; --clock-size: 74px;
     --sensor-size: 30px; --chart: 132px; --ico: 22px; --bigico: 26px;
     --radius: 18px; --title-size: 12px; --row-font: 13px;
+    --body-font: 12.5px; --tab-font: 12.5px;
+    --pill-font: 11.5px; --hour-font: 11px; --meta-font: 12.5px;
+    --spark: 42px; --hour-ico: 1.3;
   }
   .device[data-preset="compact"] {
-    --gap: 8px; --pad: 10px 12px; --temp-size: 36px; --clock-size: 50px;
-    --sensor-size: 22px; --chart: 92px; --ico: 15px; --bigico: 17px;
-    --radius: 13px; --title-size: 10px; --row-font: 11.5px;
+    --side-w: 40px; --topbar-h: 30px;
+    --gap: 4px; --pad: 4px 9px; --temp-size: 28px; --clock-size: 42px;
+    --sensor-size: 18px; --chart: 44px; --ico: 13px; --bigico: 14px;
+    --radius: 11px; --title-size: 9.5px; --row-font: 10.5px;
+    --body-font: 10.5px; --tab-font: 10.5px;
+    --pill-font: 9.5px; --hour-font: 9.5px; --meta-font: 10.5px;
+    --spark: 20px; --hour-ico: 1;
+  }
+  .device[data-preset="panel7"] {
+    --side-w: 50px; --topbar-h: 38px;
+    --gap: 7px; --pad: 7px 11px; --temp-size: 40px; --clock-size: 54px;
+    --sensor-size: 24px; --chart: 70px; --ico: 15px; --bigico: 17px;
+    --radius: 13px; --title-size: 11px; --row-font: 12px;
+    --body-font: 11.5px; --tab-font: 12px;
+    --pill-font: 10.5px; --hour-font: 10px; --meta-font: 11.5px;
+    --spark: 30px; --hour-ico: 1;
   }
   .device[data-preset="hd"] {
-    --gap: 14px; --pad: 16px 18px; --temp-size: 64px; --clock-size: 88px;
-    --sensor-size: 32px; --chart: 160px; --ico: 26px; --bigico: 30px;
-    --radius: 20px; --title-size: 12.5px; --row-font: 13.5px;
+    --side-w: 58px; --topbar-h: 48px;
+    --gap: 12px; --pad: 13px 16px; --temp-size: 58px; --clock-size: 78px;
+    --sensor-size: 28px; --chart: 120px; --ico: 24px; --bigico: 27px;
+    --radius: 18px; --title-size: 12px; --row-font: 13px;
+    --body-font: 13px; --tab-font: 13px;
+    --pill-font: 12px; --hour-font: 11.5px; --meta-font: 12.5px;
+    --spark: 36px; --hour-ico: 1;
   }
+  .device.kiosk .sidebar, .device.kiosk .topbar { display: none; }
+  .device.kiosk .app { grid-template-columns: 0 1fr; grid-template-rows: 0 1fr; }
+  .device.kiosk .content { grid-row: 1 / 3; }
+  .fit {
+    margin-left: auto; font-size: 11.5px; font-variant-numeric: tabular-nums;
+    padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    border: 1px solid #2c6b46; background: #12261c; color: #7fd0a8;
+  }
+  .fit.over { border-color: #7a3a3a; background: #2a1618; color: #f09090; }
   .device .app { height: 100%; min-height: 0; max-width: none; margin: 0; }
   .device .card { padding: var(--pad); border-radius: var(--radius); }
   .device .grid-2, .device .grid-3 { gap: var(--gap); }
@@ -276,12 +309,41 @@
   .device .now-icon { font-size: var(--bigico); }
   .device .now-icon svg { width: 2.2em; height: 2.2em; }
   .device .day-row { font-size: var(--row-font); }
+  .device .content { padding: 10px 12px 12px; }
+  .device .tabs { margin-bottom: var(--gap); gap: 6px; }
+  .device .tab { font-size: var(--tab-font); padding: 5px 11px; }
+  .device .tiles { margin-top: var(--gap); }
+  .device .now-label { font-size: var(--body-font); }
+  .device .now-cond { font-size: calc(var(--body-font) + 1px); margin-top: 3px; }
+  .device .now-rows { font-size: var(--body-font); gap: 1px 10px; margin-top: 5px; }
+  .device .card-title { letter-spacing: .08em; margin-bottom: calc(var(--gap) * .55); }
+  .device .hour-cell .icon { margin: 3px 0 2px; height: calc(var(--ico) * var(--hour-ico)); }
+  .device .spark { height: var(--spark); margin-top: 6px; }
+  .device .clock-date { font-size: calc(var(--body-font) - .5px); margin-top: 6px; }
+  .device .clock-extra { font-size: var(--body-font); margin-top: 8px; gap: 14px; }
+  .device .pill { font-size: var(--pill-font); padding: 2px 6px; }
+  .device .hour-cell { font-size: var(--hour-font); padding-top: 6px; }
+  .device .hour-cell .rain { font-size: calc(var(--hour-font) - .5px); }
+  .device .meta-grid { font-size: var(--meta-font); margin-top: 8px; gap: 4px 12px; }
+  .device .sensor-sub { font-size: calc(var(--body-font) - .5px); }
+  .device .day-row .prob, .device .day-row .range { font-size: var(--body-font); }
   .size-btns { display: flex; gap: 6px; }
   .tab.size { padding: 5px 10px; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
 <div class="stage">
+  <div class="controls">
+    <span class="size-btns">
+      <button class="tab size" data-size="800x480">800×480</button>
+      <button class="tab size active" data-size="1024x600">1024×600 · 7″</button>
+      <button class="tab size" data-size="1280x800">1280×800</button>
+      <button class="tab kiosk-btn" id="kiosk-btn">Kiosk</button>
+    </span>
+    <span class="fit" id="fit">—</span>
+    <span class="hint">podgląd statyczny · dane demonstracyjne</span>
+  </div>
+  <p class="note">Makieta wizualna dashboardu — w Home Assistant renderują to karty: clock-weather-card, apexcharts-card (linia ciągła), mini-graph-card (HACS). Szerokość i wysokość elementów liczy preset wybrany powyżej.</p>
   <div class="frame" id="frame">
   <div class="device" id="device" data-preset="standard">
   <div class="app">
@@ -316,14 +378,6 @@
       <button class="tab active" data-view="station">Stacja</button>
       <button class="tab" data-view="daily">5 dni</button>
       <button class="tab" data-view="sensors">Czujniki</button>
-      
-
-      <span class="size-btns">
-        <button class="tab size" data-size="800x480">800×480</button>
-        <button class="tab size active" data-size="1024x600">1024×600</button>
-        <button class="tab size" data-size="1280x800">1280×800</button>
-      </span>
-      <span class="hint">podgląd statyczny · dane demonstracyjne</span>
     </nav>
 
     <section id="view-station">
@@ -332,7 +386,7 @@
         <article class="card clock-card" id="card-clock"></article>
       </div>
       <article class="card hourly-card" id="card-hourly"></article>
-      <div class="grid-2" style="margin-top:12px">
+      <div class="grid-2 tiles">
         <article class="card" id="card-indoor-home"></article>
         <article class="card" id="card-indoor-bed"></article>
       </div>
@@ -340,18 +394,15 @@
 
     <section id="view-daily" class="hidden">
       <article class="card" id="card-daily"></article>
-      <div class="grid-3" style="margin-top:12px" id="daily-stats"></div>
+      <div class="grid-3 tiles" id="daily-stats"></div>
     </section>
 
     <section id="view-sensors" class="hidden">
       <div class="grid-3" id="sensor-cards"></div>
-      <article class="card" style="margin-top:12px" id="card-station"></article>
+      <article class="card tiles" id="card-station"></article>
     </section>
 
-    <p class="foot">
-      <span>Makieta wizualna dashboardu — w Home Assistant renderują to karty: clock-weather-card, apexcharts-card (linia ciągła), mini-graph-card (HACS).</span>
-      <span>1024 × 600 · tablet ścienny</span>
-    </p>
+
   </main>
 </div>
   </div>
@@ -629,13 +680,14 @@
       </div>`;
   }
 
-  document.querySelectorAll('.tab').forEach((btn) => {
+  document.querySelectorAll('.tab[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab[data-view]').forEach((b) => b.classList.toggle('active', b === btn));
       const view = btn.dataset.view;
       el('view-station').classList.toggle('hidden', view !== 'station');
       el('view-daily').classList.toggle('hidden', view !== 'daily');
       el('view-sensors').classList.toggle('hidden', view !== 'sensors');
+      measure();
     });
   });
 
@@ -651,10 +703,30 @@
 
   const SIZES = {
     '800x480': { w: 800, h: 480, preset: 'compact' },
-    '1024x600': { w: 1024, h: 600, preset: 'standard' },
+    '1024x600': { w: 1024, h: 600, preset: 'panel7' },
     '1280x800': { w: 1280, h: 800, preset: 'hd' },
   };
   let currentSize = '1024x600';
+
+  function measure() {
+    const device = el('device');
+    const content = document.querySelector('#device .content');
+    const fit = el('fit');
+    if (!device || !content || !fit) return;
+    const scale = device.getBoundingClientRect().width / device.offsetWidth || 1;
+    const box = content.getBoundingClientRect();
+    const pads = parseFloat(getComputedStyle(content).paddingBottom) || 0;
+    const kids = Array.prototype.filter.call(content.children, (k) => k.offsetParent !== null);
+    const avail = Math.round(box.height / scale);
+    const used = kids.length
+      ? Math.round((kids[kids.length - 1].getBoundingClientRect().bottom - box.top) / scale + pads)
+      : 0;
+    const over = used - avail;
+    fit.classList.toggle('over', over > 0);
+    fit.textContent = over > 0
+      ? 'nie mieści się: +' + over + ' px (' + used + ' / ' + avail + ')'
+      : 'mieści się: zapas ' + (-over) + ' px (' + used + ' / ' + avail + ')';
+  }
 
   function applySize(key) {
     const s = SIZES[key] || SIZES['1024x600'];
@@ -673,6 +745,16 @@
     frame.style.height = (s.h * scale).toFixed(1) + 'px';
     document.querySelectorAll('.tab.size').forEach((b) => {
       b.classList.toggle('active', b.dataset.size === key);
+    });
+    measure();
+  }
+
+  const kioskBtn = el('kiosk-btn');
+  if (kioskBtn) {
+    kioskBtn.addEventListener('click', () => {
+      const on = el('device').classList.toggle('kiosk');
+      kioskBtn.classList.toggle('active', on);
+      measure();
     });
   }
 
