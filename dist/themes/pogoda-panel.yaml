@@ -7,8 +7,8 @@
 #  Home Assistanta, a jednoczesnie mniejsza niz na tablecie.
 #
 #  Wartosci sa zsynchronizowane z presetem "panel7" w
-#  preview/index.html, ktory przy 1024 x 600 zajmuje 536 z 560 px
-#  (z naglowkiem HA) i 536 z 598 px (kiosk) - bez przewijania.
+#  preview/index.html, ktory przy 1024 x 600 zajmuje ~513 z 560 px
+#  (z naglowkiem HA) i z 598 px (kiosk) - bez przewijania.
 #
 #  Instalacja przez HACS (zalecana):
 #    1. Zainstaluj to repo jako Dashboard - plik trafi do
@@ -46,19 +46,21 @@ pogoda-panel:
   ha-font-size-2xl: "20px"
   ha-font-size-3xl: "24px"
 
-  # --- kolory zgodne z podgladem ---------------------------
-  primary-color: "#5aa9ff"
-  accent-color: "#f0b74f"
-  primary-background-color: "#0a0e14"
-  secondary-background-color: "#111823"
-  card-background-color: "#182231"
-  ha-card-background: "#182231"
-  primary-text-color: "#e9f0f8"
-  secondary-text-color: "#8b9aad"
-  disabled-text-color: "#5f7183"
-  divider-color: "rgba(255, 255, 255, 0.08)"
-  ha-card-box-shadow: "0 8px 22px rgba(0, 0, 0, 0.35)"
-  mdc-theme-surface: "#182231"
-  sidebar-background-color: "#0f1620"
-  app-header-background-color: "#111823"
-  app-header-text-color: "#e9f0f8"
+  # --- kolory zgodne z podgladem: czern i biel ------------
+  #  Tlo czarne, tekst bialy; kolor zostaje tylko w ikonach
+  #  pogodowych (slonce #ffc94d, opady #4fa3ff).
+  primary-color: "#ffffff"
+  accent-color: "#ffffff"
+  primary-background-color: "#000000"
+  secondary-background-color: "#0b0b0b"
+  card-background-color: "#0b0b0b"
+  ha-card-background: "#0b0b0b"
+  primary-text-color: "#ffffff"
+  secondary-text-color: "#ced3d8"
+  disabled-text-color: "#9aa1a8"
+  divider-color: "rgba(255, 255, 255, 0.12)"
+  ha-card-box-shadow: "0 8px 22px rgba(0, 0, 0, 0.6)"
+  mdc-theme-surface: "#0b0b0b"
+  sidebar-background-color: "#000000"
+  app-header-background-color: "#0a0a0a"
+  app-header-text-color: "#ffffff"

@@ -1,25 +1,22 @@
 const CARD_TAG = "pogoda-stacja";
 const EDITOR_TAG = "pogoda-stacja-editor";
 
-const ICON = {
-  sun: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg>',
-  partly: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="15.6" cy="7.4" r="2.6"/><path d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/></svg>',
-  cloud: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/></svg>',
-  rain: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path d="M8.5 18.2l-.6 2M12.2 18.2l-.6 2M15.9 18.2l-.6 2"/></svg>',
-  snow: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path d="M8.6 18.4v2M12.3 18.4v2M16 18.4v2"/></svg>',
-  fog: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10h11M7 14h13M5 18h9"/><path d="M4 6h7"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 13.4A8.2 8.2 0 1 1 11.3 4a6.6 6.6 0 0 0 8.7 9.4Z"/></svg>',
+const ICON_SHAPES = {
+  sun: '<circle cx="12" cy="12" r="4" stroke="#ffc94d"/><path stroke="#ffc94d" d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/>',
+  partly: '<circle cx="15.6" cy="7.4" r="2.6" stroke="#ffc94d"/><path stroke="#ffc94d" d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path stroke="#eef3f9" d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/>',
+  cloud: '<path stroke="#d7dfe8" d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/>',
+  rain: '<path stroke="#d7dfe8" d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path stroke="#4fa3ff" d="M8.5 18.2l-.6 2M12.2 18.2l-.6 2M15.9 18.2l-.6 2"/>',
+  snow: '<path stroke="#d7dfe8" d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path stroke="#9ad8ff" d="M8.6 18.4v2M12.3 18.4v2M16 18.4v2"/>',
+  fog: '<path stroke="#b6c2cf" d="M4 10h11M7 14h13M5 18h9"/><path stroke="#b6c2cf" d="M4 6h7"/>',
+  moon: '<path stroke="#dfe7ff" d="M20 13.4A8.2 8.2 0 1 1 11.3 4a6.6 6.6 0 0 0 8.7 9.4Z"/>',
 };
 
-const BIG = {
-  sun: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg>',
-  partly: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="15.6" cy="7.4" r="2.6"/><path d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/></svg>',
-  cloud: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/></svg>',
-  rain: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path d="M8.5 18.2l-.6 2M12.2 18.2l-.6 2M15.9 18.2l-.6 2"/></svg>',
-  snow: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path d="M8.6 18.4v2M12.3 18.4v2M16 18.4v2"/></svg>',
-  fog: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M4 10h11M7 14h13M5 18h9"/><path d="M4 6h7"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M20 13.4A8.2 8.2 0 1 1 11.3 4a6.6 6.6 0 0 0 8.7 9.4Z"/></svg>',
-};
+function svgIcon(name, size, weight) {
+  const shapes = ICON_SHAPES[name] || ICON_SHAPES.cloud;
+  return '<svg viewBox="0 0 24 24" width="' + (size || "1em") + '" height="' + (size || "1em") +
+    '" fill="none" stroke-width="' + (weight || 1.65) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    shapes + "</svg>";
+}
 
 const CONDITION_ICON = {
   clear: "sun",
@@ -70,66 +67,68 @@ const DEFAULTS = {
   show_sun: true,
   hour_count: 8,
   day_count: 5,
-  chart_height: 70,
-  temp_size: 40,
-  clock_size: 54,
-  font_size: 11.5,
+  chart_height: 56,
+  temp_size: 76,
+  clock_size: 128,
+  font_size: 14,
   sun_entity: "sun.sun",
 };
 
 const STYLE = `
 :host {
   display: block;
-  --ps-gap: 7px;
-  --ps-pad: 7px 11px;
-  --ps-radius: 13px;
-  --ps-bg: #0a0e14;
-  --ps-card: #182231;
-  --ps-card-hi: #1e2938;
-  --ps-line: #22303f;
-  --ps-text: #e9f0f8;
-  --ps-muted: #8b9aad;
-  --ps-dim: #5f7183;
-  --ps-accent: #5aa9ff;
-  --ps-warm: #f0b74f;
-  --ps-rain: #4f9de0;
-  --ps-temp-size: 40px;
-  --ps-clock-size: 54px;
-  --ps-sensor-size: 24px;
-  --ps-chart: 70px;
-  --ps-ico: 15px;
-  --ps-bigico: 17px;
-  --ps-title-size: 11px;
-  --ps-body-font: 11.5px;
-  --ps-pill-font: 10.5px;
-  --ps-hour-font: 10px;
-  --ps-meta-font: 11.5px;
-  --ps-spark: 30px;
+  --ps-u: min(1px, 0.1667vh);
+  --ps-gap: calc(6 * var(--ps-u));
+  --ps-pad: calc(7 * var(--ps-u)) calc(11 * var(--ps-u));
+  --ps-radius: calc(13 * var(--ps-u));
+  --ps-bg: #000000;
+  --ps-card: #0b0b0b;
+  --ps-card-hi: #171717;
+  --ps-line: #2b2b2b;
+  --ps-text: #ffffff;
+  --ps-muted: #ced3d8;
+  --ps-dim: #9aa1a8;
+  --ps-accent: #ffffff;
+  --ps-warm: #ffc94d;
+  --ps-rain: #4fa3ff;
+  --ps-temp-size: 76px;
+  --ps-clock-size: 128px;
+  --ps-sensor-size: calc(36 * var(--ps-u));
+  --ps-chart: 56px;
+  --ps-body-font: 14px;
+  --ps-font: min(var(--ps-body-font), 2.4vh);
+  --ps-ico: calc(var(--ps-font) * 1.9);
+  --ps-bigico: calc(var(--ps-font) * 2.9);
+  --ps-title-size: calc(var(--ps-font) * 0.92);
+  --ps-pill-font: calc(var(--ps-font) * 0.92);
+  --ps-hour-font: calc(var(--ps-font) * 0.88);
+  --ps-meta-font: var(--ps-font);
+  --ps-spark: calc(var(--ps-font) * 2.4);
 }
 * { box-sizing: border-box; }
 .panel {
   background: var(--ps-bg);
   color: var(--ps-text);
   font-family: var(--paper-font-body1_-_font-family, "Inter", "Segoe UI", system-ui, -apple-system, sans-serif);
-  font-size: var(--ps-body-font);
-  padding: 10px 12px 12px;
+  font-size: var(--ps-font);
+  padding: calc(8 * var(--ps-u)) calc(11 * var(--ps-u));
   border-radius: var(--ha-card-border-radius, 13px);
   -webkit-font-smoothing: antialiased;
 }
 .tabs { display: flex; gap: 6px; margin-bottom: var(--ps-gap); flex-wrap: wrap; align-items: center; }
 .tab {
-  border: 1px solid #2a3a4b;
-  background: #131c27;
+  border: 1px solid #3a3a3a;
+  background: #101010;
   color: var(--ps-muted);
-  padding: 5px 11px;
+  padding: calc(6 * var(--ps-u)) calc(15 * var(--ps-u));
   border-radius: 999px;
-  font-size: 12px;
+  font-size: calc(var(--ps-font) * 0.95);
   font-family: inherit;
   cursor: pointer;
   transition: background .15s, color .15s, border-color .15s;
 }
-.tab:hover { color: var(--ps-text); border-color: #35485d; }
-.tab.active { background: #1d3a58; border-color: #2f6da3; color: #dcecff; }
+.tab:hover { color: #ffffff; border-color: #6a6a6a; }
+.tab.active { background: #ffffff; border-color: #ffffff; color: #000000; }
 .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--ps-gap); }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ps-gap); }
 .card {
@@ -137,55 +136,62 @@ const STYLE = `
   border: 1px solid var(--ps-line);
   border-radius: var(--ps-radius);
   padding: var(--ps-pad);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .6);
 }
 .card-title {
   font-size: var(--ps-title-size);
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--ps-dim);
-  margin-bottom: calc(var(--ps-gap) * .55);
+  margin-bottom: calc(var(--ps-gap) * .5);
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.card-title svg { width: 1.15em; height: 1.15em; }
-.now-main { display: flex; align-items: center; gap: 12px; }
-.now-temp { font-size: var(--ps-temp-size); font-weight: 300; line-height: 1; letter-spacing: -.02em; }
-.now-temp .unit { font-size: .42em; vertical-align: super; color: var(--ps-muted); font-weight: 400; }
-.now-icon { color: #cfe0f2; font-size: var(--ps-bigico); }
+.card-title svg { width: 1.35em; height: 1.35em; }
+.now-main { display: flex; align-items: center; gap: calc(14 * var(--ps-u)); }
+.now-temp { font-size: min(var(--ps-temp-size), 13.5vh); font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+.now-temp .unit { font-size: .4em; vertical-align: super; color: var(--ps-muted); font-weight: 400; }
+.now-icon { font-size: var(--ps-bigico); line-height: 0; }
 .now-icon svg { width: 2.2em; height: 2.2em; }
-.now-cond { color: var(--ps-muted); font-size: calc(var(--ps-body-font) + 1px); margin-top: 3px; }
+.now-cond { color: var(--ps-muted); font-size: calc(var(--ps-font) + .5px); margin-top: 2px; }
 .now-rows {
-  margin-top: 5px;
+  margin-top: calc(var(--ps-gap) * .5);
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1px 10px;
-  font-size: var(--ps-body-font);
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(var(--ps-gap) * 2.4);
+  font-size: var(--ps-font);
 }
-.now-rows .k, .meta-grid .k { color: var(--ps-dim); }
-.now-rows .v { color: #c6d6e6; text-align: right; font-variant-numeric: tabular-nums; }
+.now-col { display: grid; grid-template-columns: auto 1fr; gap: 2px 9px; align-content: start; }
+.now-rows .k { color: var(--ps-dim); white-space: nowrap; }
+.now-rows .v { color: #ffffff; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .clock-card { display: flex; flex-direction: column; justify-content: center; }
 .clock {
-  font-size: var(--ps-clock-size);
+  font-size: min(var(--ps-clock-size), 22vh);
   font-weight: 300;
   letter-spacing: -.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.clock .sec { color: var(--ps-muted); font-size: .62em; }
+.clock .sec { color: var(--ps-muted); font-size: .58em; }
 .clock-date {
-  margin-top: 6px;
+  margin-top: calc(6 * var(--ps-u));
   color: var(--ps-muted);
-  font-size: calc(var(--ps-body-font) - .5px);
+  font-size: calc(var(--ps-font) * .95);
   text-transform: uppercase;
   letter-spacing: .07em;
 }
-.clock-extra { margin-top: 8px; display: flex; gap: 14px; font-size: var(--ps-body-font); color: var(--ps-dim); }
+.clock-extra {
+  margin-top: calc(8 * var(--ps-u));
+  display: flex;
+  gap: calc(14 * var(--ps-u));
+  font-size: var(--ps-font);
+  color: var(--ps-dim);
+}
 .clock-extra span { display: flex; align-items: center; gap: 5px; }
-.clock-extra svg { width: 13px; height: 13px; }
+.clock-extra svg { width: 1.15em; height: 1.15em; }
 .hourly-card { margin-top: var(--ps-gap); }
-.chart-area { position: relative; height: var(--ps-chart); margin: 4px 0 2px; }
+.chart-area { position: relative; height: var(--ps-chart); margin: calc(6 * var(--ps-u)) 0 2px; }
 .chart-area svg.line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .pills { position: absolute; inset: 0; display: grid; }
 .pill-col { position: relative; }
@@ -193,57 +199,69 @@ const STYLE = `
   position: absolute;
   left: 50%;
   transform: translate(-50%, -50%);
-  border: 1px solid #7e91a6;
-  background: #1b2735;
-  color: #e4eefa;
+  border: 1px solid #7d848b;
+  background: #141414;
+  color: #ffffff;
   font-size: var(--ps-pill-font);
   font-variant-numeric: tabular-nums;
-  padding: 2px 6px;
+  padding: calc(2 * var(--ps-u)) calc(7 * var(--ps-u));
   border-radius: 6px;
   white-space: nowrap;
 }
-.pill.now { border-color: var(--ps-warm); color: #ffdf9e; background: #2b2417; }
+.pill.now { border-color: #ffffff; color: #000000; background: #ffffff; font-weight: 600; }
 .hours-row { display: grid; }
-.hour-cell { text-align: center; color: var(--ps-dim); font-size: var(--ps-hour-font); padding-top: 6px; }
-.hour-cell .icon { margin: 3px 0 2px; color: #b9cee3; height: calc(var(--ps-ico) * 1.1); }
+.hour-cell {
+  text-align: center;
+  color: var(--ps-dim);
+  font-size: var(--ps-hour-font);
+  padding-top: calc(4 * var(--ps-u));
+}
+.hour-cell .icon {
+  margin: calc(3 * var(--ps-u)) 0 calc(2 * var(--ps-u));
+  font-size: var(--ps-ico);
+  line-height: 0;
+  display: flex;
+  justify-content: center;
+}
 .hour-cell .icon svg { width: 1em; height: 1em; }
-.hour-cell .rain { font-size: calc(var(--ps-hour-font) - .5px); color: var(--ps-rain); }
-.hour-cell .rain.none { color: #405264; }
+.hour-cell .rain { font-size: calc(var(--ps-hour-font) * .92); color: var(--ps-rain); }
+.hour-cell .rain.none { color: #4a4a4a; }
 .day-row {
   display: grid;
-  grid-template-columns: 96px 30px 1fr 96px;
+  grid-template-columns: 132px 34px 1fr 168px;
   align-items: center;
-  gap: 8px;
-  padding: 9px 2px;
-  border-bottom: 1px solid #1f2b38;
-  font-size: 12px;
+  gap: 10px;
+  padding: calc(8 * var(--ps-u)) 2px;
+  border-bottom: 1px solid #1d1d1d;
+  font-size: calc(var(--ps-font) + 1px);
 }
 .day-row:last-child { border-bottom: none; }
-.day-row .name { color: #cfdcea; }
-.day-row .ico { color: #b9cee3; }
-.day-row .ico svg { width: 1.1em; height: 1.1em; }
-.day-row .range { font-variant-numeric: tabular-nums; color: var(--ps-muted); text-align: right; font-size: var(--ps-body-font); }
-.bar { position: relative; height: 6px; border-radius: 99px; background: #1a2532; overflow: hidden; }
+.day-row .name { color: #ffffff; }
+.day-row .ico { display: flex; font-size: calc(var(--ps-ico) * .85); line-height: 0; }
+.day-row .ico svg { width: 1em; height: 1em; }
+.day-row .range { font-variant-numeric: tabular-nums; color: var(--ps-muted); text-align: right; font-size: var(--ps-font); }
+.bar { position: relative; height: calc(7 * var(--ps-u)); border-radius: 99px; background: #1d1d1d; overflow: hidden; }
 .bar i {
   position: absolute; top: 0; bottom: 0; border-radius: 99px;
-  background: linear-gradient(90deg, #4f9de0, #7fd0a8 55%, #f0b74f);
+  background: linear-gradient(90deg, #4a4a4a, #a8a8a8 55%, #ffffff);
 }
-.day-row .prob { color: var(--ps-rain); font-size: 11px; text-align: right; }
+.day-row .prob { color: var(--ps-rain); font-size: calc(var(--ps-font) * .9); }
 .sensor-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.sensor-val { font-size: var(--ps-sensor-size); font-weight: 300; font-variant-numeric: tabular-nums; }
+.sensor-val { font-size: var(--ps-sensor-size); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .sensor-val .unit { font-size: .5em; color: var(--ps-muted); margin-left: 3px; }
-.sensor-sub { font-size: calc(var(--ps-body-font) - .5px); color: var(--ps-dim); margin-top: 3px; }
+.sensor-sub { font-size: var(--ps-font); color: var(--ps-dim); margin-top: 1px; }
 .meta-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 12px;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: calc(5 * var(--ps-u)) 12px;
   font-size: var(--ps-meta-font);
-  margin-top: 8px;
+  margin-top: calc(8 * var(--ps-u));
 }
-.meta-grid .v { text-align: right; color: #c6d6e6; font-variant-numeric: tabular-nums; }
+.meta-grid .k { color: var(--ps-dim); }
+.meta-grid .v { text-align: right; color: #ffffff; font-variant-numeric: tabular-nums; }
 .spark { display: block; width: 100%; height: var(--ps-spark); margin-top: 6px; }
 .tiles { margin-top: var(--ps-gap); }
-.empty { color: var(--ps-dim); font-size: var(--ps-body-font); padding: 10px 2px; }
+.empty { color: var(--ps-dim); font-size: var(--ps-font); padding: 10px 2px; }
 .hidden { display: none; }
 @media (max-width: 720px) {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
@@ -375,7 +393,7 @@ class PogodaStacjaCard extends HTMLElement {
   }
 
   getCardSize() {
-    return 10;
+    return 12;
   }
 
   _applySizes() {
@@ -642,17 +660,22 @@ class PogodaStacjaCard extends HTMLElement {
     if (Number.isFinite(model.dew)) rows.push(["Punkt rosy", fmt1(model.dew) + " " + model.tempUnit]);
     if (Number.isFinite(model.wind)) rows.push(["Wiatr", Math.round(model.wind) + " " + model.windUnit + (model.windDir ? " " + model.windDir : "")]);
     if (Number.isFinite(model.low) && Number.isFinite(model.high)) rows.push(["Min / maks", fmt1(model.low) + " / " + fmt1(model.high) + " " + model.tempUnit]);
+    const cell = (row) => '<span class="k">' + row[0] + '</span><span class="v">' + esc(row[1]) + "</span>";
+    const half = Math.ceil(rows.length / 2);
+    const columns = rows.length
+      ? '<div class="now-rows">' +
+        '<div class="now-col">' + rows.slice(0, half).map(cell).join("") + "</div>" +
+        '<div class="now-col">' + rows.slice(half).map(cell).join("") + "</div>" +
+        "</div>"
+      : "";
     return '<article class="card">' +
-      '<div class="card-title">' + ICON[icon] + " Teraz</div>" +
+      '<div class="card-title">' + svgIcon(icon, "1em") + " Teraz</div>" +
       '<div class="now-main">' +
       '<div class="now-temp">' + fmt1(model.temp) + '<span class="unit">' + esc(model.tempUnit) + "</span></div>" +
-      '<div class="now-icon">' + (BIG[icon] || BIG.cloud) + "</div>" +
+      '<div class="now-icon">' + svgIcon(icon, "2.2em", 1.25) + "</div>" +
       "</div>" +
       '<div class="now-cond">' + esc(conditionLabel(model.condition)) + "</div>" +
-      (rows.length
-        ? '<div class="now-rows">' + rows.map((row) =>
-          '<span class="k">' + row[0] + '</span><span class="v">' + esc(row[1]) + "</span>").join("") + "</div>"
-        : "") +
+      columns +
       "</article>";
   }
 
@@ -691,7 +714,7 @@ class PogodaStacjaCard extends HTMLElement {
       '" style="top:' + yOf(item.t).toFixed(2) + '%">' + fmt1(item.t) + "°</span></div>").join("");
     const cells = hourly.map((item) =>
       '<div class="hour-cell"><div>' + item.time + "</div>" +
-      '<div class="icon">' + ICON[item.icon] + "</div>" +
+      '<div class="icon">' + svgIcon(item.icon, "1em") + "</div>" +
       '<div class="rain' + (item.rain ? "" : " none") + '">' +
       (item.rain ? item.rain.toFixed(1) + " mm" : "—") + "</div></div>").join("");
 
@@ -702,11 +725,11 @@ class PogodaStacjaCard extends HTMLElement {
       '<div class="chart-area">' +
       '<svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="ps-grad" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="#5aa9ff" stop-opacity=".22" />' +
-      '<stop offset="100%" stop-color="#5aa9ff" stop-opacity="0" />' +
+      '<stop offset="0%" stop-color="#ffffff" stop-opacity=".16" />' +
+      '<stop offset="100%" stop-color="#ffffff" stop-opacity="0" />' +
       "</linearGradient></defs>" +
       '<path d="' + area + '" fill="url(#ps-grad)" stroke="none" />' +
-      '<path d="' + path + '" fill="none" stroke="#a9c6e6" stroke-width="2" stroke-linecap="round" ' +
+      '<path d="' + path + '" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" ' +
       'stroke-linejoin="round" vector-effect="non-scaling-stroke" /></svg>' +
       '<div class="pills" style="grid-template-columns:repeat(' + hourly.length + ',1fr)">' + pills + "</div>" +
       "</div>" +
@@ -714,14 +737,13 @@ class PogodaStacjaCard extends HTMLElement {
       "</article>";
   }
 
-  _indoorCard(name, tempId, humidId, color) {
+  _indoorCard(name, tempId, humidId, color, withSpark) {
     const temp = this._num(tempId, NaN);
     const humidity = this._num(humidId, NaN);
     const unit = this._unit(tempId, "°C");
     const trend = this._trend(tempId);
     const series = this._history[tempId] || [];
-    const sub = [];
-    sub.push(trend ? "zmiana 24 h " + trend + " " + unit : "brak historii 24 h");
+    const sub = trend ? "zmiana 24 h " + trend + " " + unit : "brak historii 24 h";
     return '<article class="card">' +
       '<div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 11 12 3l9 8"/><path d="M6 10v10h12V10"/></svg>' +
       esc(name) + "</div>" +
@@ -729,8 +751,8 @@ class PogodaStacjaCard extends HTMLElement {
       '<div class="sensor-val">' + fmt1(temp) + '<span class="unit">' + esc(unit) + "</span></div>" +
       '<div class="sensor-sub">' + (Number.isFinite(humidity) ? "wilgotność " + Math.round(humidity) + " %" : "—") + "</div>" +
       "</div>" +
-      '<div class="sensor-sub">' + sub.join(" · ") + "</div>" +
-      (this._config.show_sparkline ? sparkline(series, color) : "") +
+      '<div class="sensor-sub">' + sub + "</div>" +
+      (withSpark && this._config.show_sparkline ? sparkline(series, color) : "") +
       "</article>";
   }
 
@@ -739,10 +761,10 @@ class PogodaStacjaCard extends HTMLElement {
       this._hourlyCard(hourly) +
       '<div class="grid-2 tiles">' +
       (this._config.indoor_temp
-        ? this._indoorCard(this._config.indoor_name || "Salon", this._config.indoor_temp, this._config.indoor_humid, "#5aa9ff")
+        ? this._indoorCard(this._config.indoor_name || "Salon", this._config.indoor_temp, this._config.indoor_humid, "#ffffff", false)
         : '<article class="card"><div class="card-title">Czujnik wewnętrzny</div><div class="empty">Wybierz encję w edytorze karty (pole „Czujnik wewnętrzny”).</div></article>') +
       (this._config.indoor2_temp
-        ? this._indoorCard(this._config.indoor2_name || "Sypialnia", this._config.indoor2_temp, this._config.indoor2_humid, "#f0b74f")
+        ? this._indoorCard(this._config.indoor2_name || "Sypialnia", this._config.indoor2_temp, this._config.indoor2_humid, "#b8b8b8", false)
         : "") +
       "</div>";
   }
@@ -758,7 +780,7 @@ class PogodaStacjaCard extends HTMLElement {
     const rows = daily.map((day) =>
       '<div class="day-row">' +
       '<span class="name">' + esc(day.day) + "</span>" +
-      '<span class="ico">' + ICON[day.icon] + "</span>" +
+      '<span class="ico">' + svgIcon(day.icon, "1em") + "</span>" +
       '<span class="bar"><i style="left:' + scale(day.min).toFixed(1) + "%;right:" +
       (100 - scale(day.max)).toFixed(1) + '%"></i></span>' +
       '<span class="range">' + fmt1(day.min) + "° / " + fmt1(day.max) + "°" +
@@ -794,9 +816,9 @@ class PogodaStacjaCard extends HTMLElement {
         '<div class="sensor-sub">' + (this._trend(id) ? "zmiana 24 h " + this._trend(id) + " " + esc(unit) : "czujnik wewnętrzny") + "</div>" +
         (c.show_sparkline ? sparkline(series, color) : "") + "</article>");
     };
-    add((c.indoor_name || "Salon") + " · temperatura", c.indoor_temp, "°C", "#5aa9ff");
-    add((c.indoor_name || "Salon") + " · wilgotność", c.indoor_humid, "%", "#7fd0a8");
-    add((c.indoor2_name || "Sypialnia") + " · temperatura", c.indoor2_temp, "°C", "#f0b74f");
+    add((c.indoor_name || "Salon") + " · temperatura", c.indoor_temp, "°C", "#ffffff");
+    add((c.indoor_name || "Salon") + " · wilgotność", c.indoor_humid, "%", "#c8c8c8");
+    add((c.indoor2_name || "Sypialnia") + " · temperatura", c.indoor2_temp, "°C", "#8f8f8f");
 
     const meta = [];
     const push = (label, value) => {
@@ -885,9 +907,9 @@ const LOOK_SCHEMA = [
   { name: "hour_count", selector: { number: { min: 3, max: 12, step: 1, mode: "box" } } },
   { name: "day_count", selector: { number: { min: 1, max: 7, step: 1, mode: "box" } } },
   { name: "chart_height", selector: { number: { min: 40, max: 200, step: 2, mode: "box", unit_of_measurement: "px" } } },
-  { name: "temp_size", selector: { number: { min: 24, max: 80, step: 1, mode: "box", unit_of_measurement: "px" } } },
-  { name: "clock_size", selector: { number: { min: 30, max: 110, step: 1, mode: "box", unit_of_measurement: "px" } } },
-  { name: "font_size", selector: { number: { min: 10, max: 18, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
+  { name: "temp_size", selector: { number: { min: 30, max: 140, step: 2, mode: "box", unit_of_measurement: "px" } } },
+  { name: "clock_size", selector: { number: { min: 40, max: 180, step: 2, mode: "box", unit_of_measurement: "px" } } },
+  { name: "font_size", selector: { number: { min: 10, max: 24, step: 0.5, mode: "box", unit_of_measurement: "px" } } },
 ];
 
 const EDITOR_STYLE = `
