@@ -6,23 +6,23 @@
 <title>Stacja pogodowa · podgląd dashboardu Home Assistant</title>
 <style>
   :root {
-    --bg: #0a0e14;
-    --app: #111823;
-    --card: #182231;
-    --card-hi: #1e2938;
-    --line: #2a3a4b;
-    --text: #e9f0f8;
-    --muted: #8b9aad;
-    --dim: #5f7183;
-    --accent: #5aa9ff;
-    --warm: #f0b74f;
-    --rain: #4f9de0;
+    --bg: #000000;
+    --app: #050505;
+    --card: #0b0b0b;
+    --card-hi: #171717;
+    --line: #2b2b2b;
+    --text: #ffffff;
+    --muted: #ced3d8;
+    --dim: #9aa1a8;
+    --accent: #ffffff;
+    --warm: #ffc94d;
+    --rain: #4fa3ff;
     --radius: 18px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: radial-gradient(1100px 620px at 18% -12%, #16202c 0%, #0a0e14 68%);
+    background: #000000;
     color: var(--text);
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -35,8 +35,8 @@
     max-width: 1280px;
     margin: 0 auto;
     background: var(--app);
-    border-left: 1px solid #0b1017;
-    border-right: 1px solid #0b1017;
+    border-left: 1px solid #171717;
+    border-right: 1px solid #171717;
   }
 
   .sidebar {
@@ -46,21 +46,21 @@
     align-items: center;
     gap: 14px;
     padding: 10px 0 14px;
-    background: #0f1620;
-    border-right: 1px solid #0c121a;
+    background: #0a0a0a;
+    border-right: 1px solid #171717;
     color: var(--dim);
   }
   .sidebar .logo {
     width: 30px; height: 30px; border-radius: 9px;
     display: grid; place-items: center;
-    background: linear-gradient(160deg, #2b7fd4, #1c4f86);
-    color: #dbeaff; margin-bottom: 2px;
+    background: #1f1f1f;
+    color: #ffffff; margin-bottom: 2px;
   }
   .sidebar .item {
     width: 34px; height: 34px; border-radius: 10px;
     display: grid; place-items: center;
   }
-  .sidebar .item.active { background: #1b2a3c; color: #cfe4ff; }
+  .sidebar .item.active { background: #262626; color: #ffffff; }
   .sidebar .grow { flex: 1; }
 
   .topbar {
@@ -69,9 +69,9 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 14px;
-    border-bottom: 1px solid #0c121a;
+    border-bottom: 1px solid #171717;
     color: var(--dim);
-    background: #111823;
+    background: #0a0a0a;
   }
   .topbar .group { display: flex; gap: 12px; align-items: center; }
 
@@ -83,7 +83,7 @@
   }
   .tab {
     border: 1px solid var(--line);
-    background: #131c27;
+    background: #0f0f0f;
     color: var(--muted);
     padding: 6px 14px;
     border-radius: 999px;
@@ -92,8 +92,8 @@
     font-family: inherit;
     transition: background .15s, color .15s, border-color .15s;
   }
-  .tab:hover { color: var(--text); border-color: #35485d; }
-  .tab.active { background: #1d3a58; border-color: #2f6da3; color: #dcecff; }
+  .tab:hover { color: var(--text); border-color: #4a4a4a; }
+  .tab.active { background: #ffffff; border-color: #ffffff; color: #000000; }
   .tabs .hint { margin-left: auto; font-size: 11.5px; color: var(--dim); }
 
   .grid-2 {
@@ -105,10 +105,10 @@
 
   .card {
     background: linear-gradient(180deg, var(--card-hi), var(--card));
-    border: 1px solid #22303f;
+    border: 1px solid #262626;
     border-radius: var(--radius);
     padding: 14px 16px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .55);
   }
   .card-title {
     font-size: 12px;
@@ -131,17 +131,17 @@
     letter-spacing: -.02em;
   }
   .now-temp .unit { font-size: .42em; vertical-align: super; color: var(--muted); font-weight: 400; }
-  .now-icon { color: #cfe0f2; }
+  .now-icon { color: #ffffff; line-height: 0; }
   .now-cond { color: var(--muted); font-size: 14px; margin-top: 4px; }
   .now-rows {
     margin-top: 12px;
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 4px 12px;
+    grid-template-columns: auto 1fr auto 1fr;
+    gap: 2px 14px;
     font-size: 12.5px;
   }
-  .now-rows .k { color: var(--dim); }
-  .now-rows .v { color: #c6d6e6; text-align: right; font-variant-numeric: tabular-nums; }
+  .now-rows .k { color: var(--dim); white-space: nowrap; }
+  .now-rows .v { color: #ffffff; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   /* ---- zegar ---- */
   .clock-card { display: flex; flex-direction: column; justify-content: center; }
@@ -177,42 +177,42 @@
     position: absolute;
     left: 50%;
     transform: translate(-50%, -50%);
-    border: 1px solid #7e91a6;
-    background: #1b2735;
-    color: #e4eefa;
+    border: 1px solid #7d848b;
+    background: #141414;
+    color: #ffffff;
     font-size: 11.5px;
     font-variant-numeric: tabular-nums;
     padding: 2px 7px;
     border-radius: 6px;
     white-space: nowrap;
   }
-  .pill.now { border-color: var(--warm); color: #ffdf9e; background: #2b2417; }
+  .pill.now { border-color: #ffffff; color: #000000; background: #ffffff; font-weight: 600; }
   .hours-row { display: grid; }
   .hour-cell { text-align: center; color: var(--dim); font-size: 11px; padding-top: 8px; }
-  .hour-cell .icon { margin: 6px 0 5px; color: #b9cee3; height: 26px; }
+  .hour-cell .icon { margin: 6px 0 5px; color: #ffffff; height: 26px; }
   .hour-cell .rain {
     font-size: 10.5px; color: var(--rain);
     display: flex; align-items: center; justify-content: center; gap: 3px;
   }
-  .hour-cell .rain.none { color: #40526400; }
+  .hour-cell .rain.none { color: #4a4a4a; }
 
   /* ---- 5 dni ---- */
   .day-row {
     display: grid;
-    grid-template-columns: 96px 34px 1fr 96px;
+    grid-template-columns: 132px 34px 1fr 168px;
     align-items: center;
     gap: 10px;
     padding: 9px 2px;
-    border-bottom: 1px solid #1f2b38;
+    border-bottom: 1px solid #1d1d1d;
     font-size: 13px;
   }
   .day-row:last-child { border-bottom: none; }
-  .day-row .name { color: #cfdcea; }
+  .day-row .name { color: #ffffff; }
   .day-row .range { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; font-size: 12.5px; }
-  .bar { position: relative; height: 6px; border-radius: 99px; background: #1a2532; overflow: hidden; }
+  .bar { position: relative; height: 6px; border-radius: 99px; background: #1d1d1d; overflow: hidden; }
   .bar i {
     position: absolute; top: 0; bottom: 0; border-radius: 99px;
-    background: linear-gradient(90deg, #4f9de0, #7fd0a8 55%, #f0b74f);
+    background: linear-gradient(90deg, #4a4a4a, #a8a8a8 55%, #ffffff);
   }
   .day-row .prob { color: var(--rain); font-size: 11.5px; text-align: right; }
 
@@ -221,9 +221,9 @@
   .sensor-val { font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; }
   .sensor-val .unit { font-size: .5em; color: var(--muted); margin-left: 3px; }
   .sensor-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
-  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 12.5px; margin-top: 12px; }
+  .meta-grid { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 6px 14px; font-size: 12.5px; margin-top: 12px; }
   .meta-grid .k { color: var(--dim); }
-  .meta-grid .v { text-align: right; color: #c6d6e6; font-variant-numeric: tabular-nums; }
+  .meta-grid .v { text-align: right; color: #ffffff; font-variant-numeric: tabular-nums; }
   .spark { display: block; width: 100%; height: 42px; margin-top: 8px; }
 
   .hidden { display: none; }
@@ -261,30 +261,30 @@
   }
   .device[data-preset="compact"] {
     --side-w: 40px; --topbar-h: 30px;
-    --gap: 4px; --pad: 4px 9px; --temp-size: 28px; --clock-size: 42px;
-    --sensor-size: 18px; --chart: 44px; --ico: 13px; --bigico: 14px;
-    --radius: 11px; --title-size: 9.5px; --row-font: 10.5px;
-    --body-font: 10.5px; --tab-font: 10.5px;
-    --pill-font: 9.5px; --hour-font: 9.5px; --meta-font: 10.5px;
-    --spark: 20px; --hour-ico: 1;
+    --gap: 5.6px; --pad: 5.6px 8.8px; --temp-size: 64.8px; --clock-size: 105.6px;
+    --sensor-size: 28.8px; --chart: 56px; --ico: 21.9px; --bigico: 33.4px;
+    --radius: 10.4px; --title-size: 10.6px; --row-font: 12.5px;
+    --body-font: 11.5px; --tab-font: 11px;
+    --pill-font: 10.6px; --hour-font: 10.1px; --meta-font: 11.5px;
+    --spark: 27.6px; --hour-ico: 1;
   }
   .device[data-preset="panel7"] {
     --side-w: 50px; --topbar-h: 38px;
-    --gap: 7px; --pad: 7px 11px; --temp-size: 40px; --clock-size: 54px;
-    --sensor-size: 24px; --chart: 70px; --ico: 15px; --bigico: 17px;
-    --radius: 13px; --title-size: 11px; --row-font: 12px;
-    --body-font: 11.5px; --tab-font: 12px;
-    --pill-font: 10.5px; --hour-font: 10px; --meta-font: 11.5px;
-    --spark: 30px; --hour-ico: 1;
+    --gap: 6px; --pad: 7px 11px; --temp-size: 76px; --clock-size: 128px;
+    --sensor-size: 36px; --chart: 56px; --ico: 26.6px; --bigico: 40.6px;
+    --radius: 13px; --title-size: 12.9px; --row-font: 15px;
+    --body-font: 14px; --tab-font: 13.3px;
+    --pill-font: 12.9px; --hour-font: 12.3px; --meta-font: 14px;
+    --spark: 33.6px; --hour-ico: 1;
   }
   .device[data-preset="hd"] {
     --side-w: 58px; --topbar-h: 48px;
-    --gap: 12px; --pad: 13px 16px; --temp-size: 58px; --clock-size: 78px;
-    --sensor-size: 28px; --chart: 120px; --ico: 24px; --bigico: 27px;
-    --radius: 18px; --title-size: 12px; --row-font: 13px;
-    --body-font: 13px; --tab-font: 13px;
-    --pill-font: 12px; --hour-font: 11.5px; --meta-font: 12.5px;
-    --spark: 36px; --hour-ico: 1;
+    --gap: 6px; --pad: 7px 11px; --temp-size: 76px; --clock-size: 128px;
+    --sensor-size: 36px; --chart: 56px; --ico: 26.6px; --bigico: 40.6px;
+    --radius: 13px; --title-size: 12.9px; --row-font: 15px;
+    --body-font: 14px; --tab-font: 13.3px;
+    --pill-font: 12.9px; --hour-font: 12.3px; --meta-font: 14px;
+    --spark: 33.6px; --hour-ico: 1;
   }
   .device.kiosk .sidebar, .device.kiosk .topbar { display: none; }
   .device.kiosk .app { grid-template-columns: 0 1fr; grid-template-rows: 0 1fr; }
@@ -309,20 +309,22 @@
   .device .now-icon { font-size: var(--bigico); }
   .device .now-icon svg { width: 2.2em; height: 2.2em; }
   .device .day-row { font-size: var(--row-font); }
-  .device .content { padding: 10px 12px 12px; }
+  .day-row .ico { display: flex; color: #ffffff; font-size: calc(var(--ico) * .85); line-height: 0; }
+  .day-row .ico svg { width: 1em; height: 1em; }
+  .device .content { padding: 8px 11px; }
   .device .tabs { margin-bottom: var(--gap); gap: 6px; }
   .device .tab { font-size: var(--tab-font); padding: 5px 11px; }
   .device .tiles { margin-top: var(--gap); }
   .device .now-label { font-size: var(--body-font); }
   .device .now-cond { font-size: calc(var(--body-font) + 1px); margin-top: 3px; }
-  .device .now-rows { font-size: var(--body-font); gap: 1px 10px; margin-top: 5px; }
+  .device .now-rows { font-size: var(--body-font); gap: 2px 14px; margin-top: 3px; }
   .device .card-title { letter-spacing: .08em; margin-bottom: calc(var(--gap) * .55); }
   .device .hour-cell .icon { margin: 3px 0 2px; height: calc(var(--ico) * var(--hour-ico)); }
   .device .spark { height: var(--spark); margin-top: 6px; }
   .device .clock-date { font-size: calc(var(--body-font) - .5px); margin-top: 6px; }
   .device .clock-extra { font-size: var(--body-font); margin-top: 8px; gap: 14px; }
   .device .pill { font-size: var(--pill-font); padding: 2px 6px; }
-  .device .hour-cell { font-size: var(--hour-font); padding-top: 6px; }
+  .device .hour-cell { font-size: var(--hour-font); padding-top: 4px; }
   .device .hour-cell .rain { font-size: calc(var(--hour-font) - .5px); }
   .device .meta-grid { font-size: var(--meta-font); margin-top: 8px; gap: 4px 12px; }
   .device .sensor-sub { font-size: calc(var(--body-font) - .5px); }
@@ -411,18 +413,18 @@
 
 <script>
   const ICON = {
-    sun: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg>',
-    partly: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="15.6" cy="7.4" r="2.6"/><path d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/></svg>',
-    cloud: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/></svg>',
-    rain: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path d="M8.5 18.2l-.6 2M12.2 18.2l-.6 2M15.9 18.2l-.6 2"/></svg>',
-    snow: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path d="M8.6 18.4v2M12.3 18.4v2M16 18.4v2"/></svg>',
-    fog: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10h11M7 14h13M5 18h9"/><path d="M4 6h7"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 13.4A8.2 8.2 0 1 1 11.3 4a6.6 6.6 0 0 0 8.7 9.4Z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4" stroke="#ffc94d"/><path stroke="#ffc94d" d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg>',
+    partly: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="15.6" cy="7.4" r="2.6" stroke="#ffc94d"/><path stroke="#ffc94d" d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path stroke="#eef3f9" d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke-width="1.6" stroke-linecap="round"><path stroke="#d7dfe8" d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/></svg>',
+    rain: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke-width="1.6" stroke-linecap="round"><path stroke="#d7dfe8" d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path stroke="#4fa3ff" d="M8.5 18.2l-.6 2M12.2 18.2l-.6 2M15.9 18.2l-.6 2"/></svg>',
+    snow: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke-width="1.6" stroke-linecap="round"><path stroke="#d7dfe8" d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path stroke="#9ad8ff" d="M8.6 18.4v2M12.3 18.4v2M16 18.4v2"/></svg>',
+    fog: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke-width="1.6" stroke-linecap="round"><path stroke="#b6c2cf" d="M4 10h11M7 14h13M5 18h9"/><path stroke="#b6c2cf" d="M4 6h7"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke-width="1.6" stroke-linecap="round"><path stroke="#dfe7ff" d="M20 13.4A8.2 8.2 0 1 1 11.3 4a6.6 6.6 0 0 0 8.7 9.4Z"/></svg>',
   };
 
   const BIG = {
-    partly: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="15.6" cy="7.4" r="2.6"/><path d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/></svg>',
-    cloud: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/></svg>',
+    partly: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke-width="1.25" stroke-linecap="round"><circle cx="15.6" cy="7.4" r="2.6" stroke="#ffc94d"/><path stroke="#ffc94d" d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path stroke="#eef3f9" d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" width="2.2em" height="2.2em" fill="none" stroke-width="1.25" stroke-linecap="round"><path stroke="#d7dfe8" d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/></svg>',
   };
 
   const data = {
@@ -574,12 +576,12 @@
         <svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#5aa9ff" stop-opacity=".22" />
-              <stop offset="100%" stop-color="#5aa9ff" stop-opacity="0" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity=".16" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
             </linearGradient>
           </defs>
           <path d="${area}" fill="url(#grad)" stroke="none" />
-          <path d="${path}" fill="none" stroke="#a9c6e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+          <path d="${path}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
         </svg>
         <div class="pills" style="grid-template-columns:repeat(${n},1fr)">${pills}</div>
       </div>
@@ -612,8 +614,7 @@
         <div class="sensor-val">${fmt1(s.temp)}<span class="unit">°C</span></div>
         <div class="sensor-sub">wilgotność ${s.humidity} %</div>
       </div>
-      <div class="sensor-sub">zmiana 24 h ${s.trend} °C · bateria ${s.battery} %</div>
-      ${sparkline(s.trend24, '#5aa9ff')}`;
+      <div class="sensor-sub">zmiana 24 h ${s.trend} °C · bateria ${s.battery} %</div>`;
   }
 
   function cardDaily() {
@@ -624,7 +625,7 @@
     const rows = all.map((d) => `
       <div class="day-row">
         <span class="name">${d.day}</span>
-        <span style="color:#b9cee3">${ICON[d.icon]}</span>
+        <span class="ico">${ICON[d.icon]}</span>
         <span class="bar"><i style="left:${scale(d.min).toFixed(1)}%;right:${(100 - scale(d.max)).toFixed(1)}%"></i></span>
         <span class="range">${fmt1(d.min)}° / ${fmt1(d.max)}° <span class="prob">${d.prob} %</span></span>
       </div>`).join('');
@@ -653,9 +654,9 @@
 
   function sensorCards() {
     const cards = [
-      { name: 'Salon · temperatura', value: fmt1(data.indoor.living.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.living.battery + ' %', series: data.indoor.living.trend24, color: '#5aa9ff' },
-      { name: 'Salon · wilgotność', value: String(data.indoor.living.humidity), unit: '%', sub: 'min 43 % / maks 54 % (24 h)', series: [46, 47, 48, 49, 48, 47, 48, 49, 50, 49, 48, 47, 48, 48, 49, 50, 51, 50, 49, 48, 48, 47, 48, 48], color: '#7fd0a8' },
-      { name: 'Sypialnia · temperatura', value: fmt1(data.indoor.bedroom.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.bedroom.battery + ' %', series: data.indoor.bedroom.trend24, color: '#f0b74f' },
+      { name: 'Salon · temperatura', value: fmt1(data.indoor.living.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.living.battery + ' %', series: data.indoor.living.trend24, color: '#ffffff' },
+      { name: 'Salon · wilgotność', value: String(data.indoor.living.humidity), unit: '%', sub: 'min 43 % / maks 54 % (24 h)', series: [46, 47, 48, 49, 48, 47, 48, 49, 50, 49, 48, 47, 48, 48, 49, 50, 51, 50, 49, 48, 48, 47, 48, 48], color: '#c8c8c8' },
+      { name: 'Sypialnia · temperatura', value: fmt1(data.indoor.bedroom.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.bedroom.battery + ' %', series: data.indoor.bedroom.trend24, color: '#ffffff' },
     ];
     el('sensor-cards').innerHTML = cards.map((c) => `
       <article class="card">

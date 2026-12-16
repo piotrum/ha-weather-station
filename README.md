@@ -1,8 +1,10 @@
 # Stacja pogodowa — karta Home Assistant na panel 7″
 
-Ciemny panel ścienny na ekran **1024 × 600 px** (7″, 169 ppi) w jednej karcie Lovelace:
+Czarno-biały panel ścienny na ekran **1024 × 600 px** (7″, 169 ppi) w jednej karcie Lovelace:
 warunki bieżące z Twoich czujników, zegar z datą, wykres godzinowy z „pigułkami” temperatury
-i opadami, prognoza 5-dniowa oraz czujniki wewnętrzne.
+i opadami, prognoza 5-dniowa oraz czujniki wewnętrzne. Typografia jest dobrana pod czytanie
+**z ~3 m**: zegar i temperatura bieżąca to największe elementy karty, tło jest czarne,
+tekst biały, a kolor zostaje tylko w ikonach pogodowych.
 
 Kartę konfiguruje się **w edytorze wizualnym** — wybierasz encje z listy w UI, bez ręcznego
 wklejania YAML-a. Prognozę pobiera sama przez akcję `weather.get_forecasts`, więc nie potrzebujesz
@@ -97,6 +99,20 @@ indoor2_humid: sensor.wilgotnosc_sypialnia
 Wszystkie encje poza `entity` są opcjonalne. Jeśli pole zostanie puste, karta użyje atrybutu
 z encji pogody (np. `temperature`, `humidity`, `pressure`, `wind_speed`).
 
+### Paleta
+
+Czerń i biel, bez akcentów kolorystycznych w typografii:
+
+| Element | Kolor |
+|---|---|
+| Tło karty | `#000000` |
+| Tło wewnętrznych kart | gradient `#171717 → #0b0b0b`, obramowanie `#2b2b2b` |
+| Tekst główny | `#ffffff` |
+| Tekst drugorzędny | `#ced3d8`, etykiety `#9aa1a8` |
+| „Pigułka” bieżącej godziny | biały prostokąt, czarny tekst |
+| Linia wykresu i paski temperatury | biała (pasek: `#4a4a4a → #a8a8a8 → #ffffff`) |
+| Ikony pogodowe | kolorowe: słońce `#ffc94d`, opady `#4fa3ff`, chmury `#d7dfe8`, śnieg `#9ad8ff` |
+
 ### Encje
 
 | Nazwa | Typ | Domyślnie | Opis |
@@ -126,10 +142,13 @@ z encji pogody (np. `temperature`, `humidity`, `pressure`, `wind_speed`).
 | `show_sparkline` | boolean | `true` | Wykresy 24 h w kartach czujników (wymagają historii w Recorderze). |
 | `hour_count` | number | `8` | Ile godzin na wykresie godzinowym (3–12). |
 | `day_count` | number | `5` | Ile dni w prognozie dziennej (1–7). |
-| `chart_height` | number | `70` | Wysokość pola wykresu w px. |
-| `temp_size` | number | `40` | Rozmiar temperatury w px. |
-| `clock_size` | number | `54` | Rozmiar zegara w px. |
-| `font_size` | number | `11.5` | Bazowy rozmiar tekstu w px. |
+| `chart_height` | number | `56` | Wysokość pola wykresu w px. |
+| `temp_size` | number | `76` | Rozmiar temperatury bieżącej w px. |
+| `clock_size` | number | `128` | Rozmiar zegara w px. |
+| `font_size` | number | `14` | Bazowy rozmiar tekstu w px (pozostałe elementy skalują się od niego). |
+
+Domyślne wartości są pod czytanie z 3 m. Gdyby na Twoim panelu było za dużo lub za mało
+miejsca, zmień `clock_size` i `temp_size` — reszta układu dostosowuje się sama.
 
 Jednostki (°C, hPa, km/h) karta bierze z atrybutów encji pogody albo z `unit_of_measurement`
 wybranego czujnika.
@@ -164,6 +183,13 @@ konsekwencje tej gęstości:
 - **Wysokość jest dobrem rzadkim.** Nagłówek HA i pasek boczny zjadają ~40 px wysokości i ~50 px
   szerokości. Kiosk daje karcie pełne 1024 × 600 px.
 
+Przy 1024 × 600 karta zajmuje **~513 z 560 px** dostępnych z nagłówkiem HA i tyle samo w kiosku,
+więc nie przewija się. Rozmiary są dodatkowo ograniczone od góry, żeby na niższym ekranie nic nie
+wychodziło poza kartę: tekst `min(font_size, 2,4 vh)`, zegar `min(clock_size, 22 vh)`, temperatura
+`min(temp_size, 13,5 vh)`, a odstępy i paddingi skalują się razem z wysokością panelu. Na 800 × 480
+(5″) karta zajmuje ~434 px, czyli mieści się w kiosku (pełne 480 px), a z nagłówkiem HA brakuje
+kilkunastu pikseli — tam warto zejść z `clock_size` do ~96 i `temp_size` do ~56.
+
 ### Rozdzielczość panelu przez SSH
 
 ```bash
@@ -196,8 +222,8 @@ Sprawdź na panelu `window.innerWidth`:
 - Fully Kiosk Browser: *Web content zoom* 100 %, *Fullscreen*, wyłączony wygaszacz.
 - Motyw ciemny: Profil → Motyw → `pogoda-panel` (albo dowolny własny).
 
-Jeśli po włączeniu kiosku karta jest za niska lub za wysoka, dostrój `chart_height` i `font_size` —
-edytor pokazuje zmiany na żywo.
+Jeśli po włączeniu kiosku karta jest za niska lub za wysoka, dostrój `chart_height`, `clock_size`,
+`temp_size` i `font_size` — edytor pokazuje zmiany na żywo.
 
 ## Podgląd projektu (bez Home Assistanta)
 
