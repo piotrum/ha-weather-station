@@ -298,7 +298,7 @@
     </section>
 
     <p class="foot">
-      <span>Makieta wizualna dashboardu — w Home Assistant renderują to karty: clock-weather-card, weather-chart-card, mini-graph-card (HACS).</span>
+      <span>Makieta wizualna dashboardu — w Home Assistant renderują to karty: clock-weather-card, apexcharts-card (linia ciągła), mini-graph-card (HACS).</span>
       <span>1024 × 600 · tablet ścienny</span>
     </p>
   </main>
@@ -416,6 +416,25 @@
     }
   }
 
+  function smoothPath(pts) {
+    if (pts.length < 2) return '';
+    let d = 'M ' + pts[0][0].toFixed(3) + ' ' + pts[0][1].toFixed(2);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2] || p2;
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+      const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C ' + c1x.toFixed(3) + ' ' + c1y.toFixed(2) +
+           ' ' + c2x.toFixed(3) + ' ' + c2y.toFixed(2) +
+           ' ' + p2[0].toFixed(3) + ' ' + p2[1].toFixed(2);
+    }
+    return d;
+  }
+
   function cardHourly() {
     const list = data.hourly;
     const n = list.length;
@@ -424,12 +443,11 @@
     const max = Math.max(...temps);
     const span = Math.max(max - min, 2.5);
     const yOf = (t) => 74 - ((t - min) / span) * 54;
+    const xOf = (i) => ((i + 0.5) / n) * 100;
 
-    let path = 'M 0 ' + yOf(list[0].t).toFixed(2);
-    for (let i = 1; i < n; i++) {
-      path += ' H ' + ((i / n) * 100).toFixed(3) + ' V ' + yOf(list[i].t).toFixed(2);
-    }
-    path += ' H 100';
+    const pts = list.map((h, i) => [xOf(i), yOf(h.t)]);
+    const path = smoothPath(pts);
+    const area = path + ' L ' + xOf(n - 1).toFixed(3) + ' 100 L ' + xOf(0).toFixed(3) + ' 100 Z';
 
     const pills = list.map((h) =>
       `<div class="pill-col"><span class="pill ${h === list[0] ? 'now' : ''}" style="top:${yOf(h.t).toFixed(2)}%">${fmt1(h.t)}°</span></div>`
@@ -455,8 +473,8 @@
               <stop offset="100%" stop-color="#5aa9ff" stop-opacity="0" />
             </linearGradient>
           </defs>
-          <path d="${path} L 100 100 L 0 100 Z" fill="url(#grad)" stroke="none" />
-          <path d="${path}" fill="none" stroke="#7f93a8" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+          <path d="${area}" fill="url(#grad)" stroke="none" />
+          <path d="${path}" fill="none" stroke="#a9c6e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
         </svg>
         <div class="pills" style="grid-template-columns:repeat(${n},1fr)">${pills}</div>
       </div>

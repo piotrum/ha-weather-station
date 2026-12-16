@@ -24,9 +24,9 @@ Podgląd nie łączy się z Home Assistantem — po wgraniu YAML-a identyczny uk
 Zainstaluj przez HACS → Frontend:
 
 - `clock-weather-card` (karta pogody + zegar + prognoza dzienna)
-- `weather-chart-card` (wykres godzinowy: ikony, temperatura, opady)
+- `apexcharts-card` (wykres godzinowy jako ciągła linia + zakres min/max na 5 dni)
 - `mini-graph-card` (wykresy czujników wewnętrznych)
-- `apexcharts-card` (zakres min/max na 5 dni)
+- `weather-chart-card` (opcjonalnie — tylko jeśli chcesz ikony pogody i opady pod osią)
 - `card-mod` (zaokrąglenia i ciemne tło; opcjonalnie — bez niego dashboard też działa, tylko wygląda bardziej domyślnie)
 
 Po instalacji: **Ustawienia → Pulpit → Przeładuj**.
@@ -72,62 +72,36 @@ prognozy widzisz odczyt z **Twojego** czujnika, nie z modelu.
 
 Dashboard → **Edytuj** → menu (⋮) → **Edytor surowy** → wklej całość `pogoda-dashboard.yaml` → Zapisz.
 
-## 6. Jeśli któraś opcja karty nie zadziała
+## 6. Wykres godzinowy — ciągła linia i co można zmienić
 
-Karty z HACS zmieniają nazwy opcji między wersjami. Jeśli po zapisaniu karta pokaże błąd
-„unknown option”, usuń tylko tę jedną linię — reszta zostaje. Najczęściej dotyczy to
-`show_main` / `show_precipitation` w `weather-chart-card`.
+Wykres godzinowy to `custom:apexcharts-card` z serią `type: area` i `curve: smooth`, dlatego
+temperatura rysuje się jako jedna ciągła linia (jak na wykresach czujników z `mini-graph-card`),
+a wartości siedzą w pigułkach przy punktach. Opady to druga seria (`type: line`) na ukrytej osi.
 
-### Wariant zapasowy wykresu godzinowego (bez weather-chart-card)
+Co warto pokręcić:
 
-Wklej jako zwykłą kartę, zamiast `custom:weather-chart-card`:
+| Opcja | Efekt |
+|---|---|
+| `graph_span: 8h` | szerokość okna czasu (np. `12h`, `24h`) |
+| `curve: smooth` | linia gładka; `curve: straight` daje odcinki, `curve: stepline` schodki |
+| `type: area` | wypełnienie pod linią; `type: line` zostawia samą kreskę |
+| `show: datalabels: true` | pigułki z wartościami przy punktach |
+| `fill.gradient.opacityFrom` | intensywność wypełnienia (0 – brak, 1 – pełne) |
+
+### Jeśli chcesz z powrotem ikony pogody pod osią
+
+Dołóż drugą kartę pod wykresem — `weather-chart-card` renderuje godziny, ikony i opady
+w milimetroch:
 
 ```yaml
-type: custom:apexcharts-card
-graph_span: 8h
-span:
-  start: hour
-  offset: "-1h"
-header:
-  show: false
-now:
-  show: true
-  color: "#f0b74f"
-series:
-  - entity: sensor.met_no_prognoza_godzinowa
-    name: Temperatura
-    type: line
-    curve: stepline
-    stroke_width: 2
-    color: "#7f93a8"
-    show:
-      datalabels: true
-    data_generator: |
-      return entity.attributes.forecast
-        .filter((f) => new Date(f.datetime) >= new Date(new Date().setMinutes(0, 0, 0)))
-        .slice(0, 9)
-        .map((f) => [new Date(f.datetime).getTime(), f.temperature]);
-apex_config:
-  dataLabels:
-    enabled: true
-    background:
-      enabled: true
-      borderRadius: 4
-      foreColor: "#e4eefa"
-      borderWidth: 1
-      borderColor: "#7e91a6"
-    style:
-      fontSize: 11px
-  grid:
-    show: false
-  xaxis:
-    labels:
-      datetimeFormatter:
-        hour: "HH:mm"
+type: custom:weather-chart-card
+entity: weather.forecast_dom
+show_main: false
+show_temperature: false
+show_precipitation: true
 ```
 
-Ikony pogody i opady pod osią daje `weather-chart-card`; w wariancie apexcharts zostaje sam
-wykres z wartościami.
+Jeśli któraś opcja karty nie istnieje w Twojej wersji, usuń tylko tę linię — reszta zostaje.
 
 ## 7. Tablet na ścianie
 
