@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stacja pogodowa · podgląd dashboardu Home Assistant</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --app: #111823;
+    --card: #182231;
+    --card-hi: #1e2938;
+    --line: #2a3a4b;
+    --text: #e9f0f8;
+    --muted: #8b9aad;
+    --dim: #5f7183;
+    --accent: #5aa9ff;
+    --warm: #f0b74f;
+    --rain: #4f9de0;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1100px 620px at 18% -12%, #16202c 0%, #0a0e14 68%);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    grid-template-rows: 44px 1fr;
+    min-height: 100vh;
+    max-width: 1280px;
+    margin: 0 auto;
+    background: var(--app);
+    border-left: 1px solid #0b1017;
+    border-right: 1px solid #0b1017;
+  }
+
+  .sidebar {
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0 14px;
+    background: #0f1620;
+    border-right: 1px solid #0c121a;
+    color: var(--dim);
+  }
+  .sidebar .logo {
+    width: 30px; height: 30px; border-radius: 9px;
+    display: grid; place-items: center;
+    background: linear-gradient(160deg, #2b7fd4, #1c4f86);
+    color: #dbeaff; margin-bottom: 2px;
+  }
+  .sidebar .item {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+  }
+  .sidebar .item.active { background: #1b2a3c; color: #cfe4ff; }
+  .sidebar .grow { flex: 1; }
+
+  .topbar {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid #0c121a;
+    color: var(--dim);
+    background: #111823;
+  }
+  .topbar .group { display: flex; gap: 12px; align-items: center; }
+
+  .content { grid-column: 2; padding: 12px 14px 18px; overflow: auto; }
+
+  .tabs {
+    display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    align-items: center;
+  }
+  .tab {
+    border: 1px solid var(--line);
+    background: #131c27;
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .tab:hover { color: var(--text); border-color: #35485d; }
+  .tab.active { background: #1d3a58; border-color: #2f6da3; color: #dcecff; }
+  .tabs .hint { margin-left: auto; font-size: 11.5px; color: var(--dim); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 12px;
+  }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  .card {
+    background: linear-gradient(180deg, var(--card-hi), var(--card));
+    border: 1px solid #22303f;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+  }
+  .card-title {
+    font-size: 12px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ---- karta pogody ---- */
+  .now-label { font-size: 12.5px; color: var(--muted); margin-bottom: 2px; }
+  .now-main { display: flex; align-items: center; gap: 14px; }
+  .now-temp {
+    font-size: clamp(38px, 6vw, 58px);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+  .now-temp .unit { font-size: .42em; vertical-align: super; color: var(--muted); font-weight: 400; }
+  .now-icon { color: #cfe0f2; }
+  .now-cond { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .now-rows {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    font-size: 12.5px;
+  }
+  .now-rows .k { color: var(--dim); }
+  .now-rows .v { color: #c6d6e6; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ---- zegar ---- */
+  .clock-card { display: flex; flex-direction: column; justify-content: center; }
+  .clock {
+    font-size: clamp(40px, 7.4vw, 78px);
+    font-weight: 300;
+    letter-spacing: -.03em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock .sec { color: var(--muted); font-size: .62em; }
+  .clock-date {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+  }
+  .clock-extra {
+    margin-top: 12px; display: flex; gap: 18px; font-size: 12px; color: var(--dim);
+  }
+  .clock-extra span { display: flex; align-items: center; gap: 6px; }
+
+  /* ---- wykres godzinowy ---- */
+  .hourly-card { margin-top: 12px; }
+  .chart-area { position: relative; height: 132px; margin: 4px 0 2px; }
+  .chart-area svg.line {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+  }
+  .pills { position: absolute; inset: 0; display: grid; }
+  .pill-col { position: relative; }
+  .pill {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid #7e91a6;
+    background: #1b2735;
+    color: #e4eefa;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .pill.now { border-color: var(--warm); color: #ffdf9e; background: #2b2417; }
+  .hours-row { display: grid; }
+  .hour-cell { text-align: center; color: var(--dim); font-size: 11px; padding-top: 8px; }
+  .hour-cell .icon { margin: 6px 0 5px; color: #b9cee3; height: 26px; }
+  .hour-cell .rain {
+    font-size: 10.5px; color: var(--rain);
+    display: flex; align-items: center; justify-content: center; gap: 3px;
+  }
+  .hour-cell .rain.none { color: #40526400; }
+
+  /* ---- 5 dni ---- */
+  .day-row {
+    display: grid;
+    grid-template-columns: 96px 34px 1fr 96px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 2px;
+    border-bottom: 1px solid #1f2b38;
+    font-size: 13px;
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-row .name { color: #cfdcea; }
+  .day-row .range { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; font-size: 12.5px; }
+  .bar { position: relative; height: 6px; border-radius: 99px; background: #1a2532; overflow: hidden; }
+  .bar i {
+    position: absolute; top: 0; bottom: 0; border-radius: 99px;
+    background: linear-gradient(90deg, #4f9de0, #7fd0a8 55%, #f0b74f);
+  }
+  .day-row .prob { color: var(--rain); font-size: 11.5px; text-align: right; }
+
+  /* ---- czujniki ---- */
+  .sensor-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .sensor-val { font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; }
+  .sensor-val .unit { font-size: .5em; color: var(--muted); margin-left: 3px; }
+  .sensor-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 12.5px; margin-top: 12px; }
+  .meta-grid .k { color: var(--dim); }
+  .meta-grid .v { text-align: right; color: #c6d6e6; font-variant-numeric: tabular-nums; }
+  .spark { display: block; width: 100%; height: 42px; margin-top: 8px; }
+
+  .foot {
+    margin-top: 14px; font-size: 11.5px; color: var(--dim);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .hidden { display: none; }
+
+  @media (max-width: 720px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .app { grid-template-columns: 0 1fr; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-hidden="true">
+    <div class="logo">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M6 10v10h12V10"/></svg>
+    </div>
+    <div class="item active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 12h6M14 12h6M12 4v6M12 14v6"/></svg></div>
+    <div class="item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div>
+    <div class="item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg></div>
+    <div class="item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="3.4"/></svg></div>
+    <div class="item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 15c2-3 4-3 6 0s4 3 6 0 4-3 4 0"/><path d="M4 9c2-3 4-3 6 0s4 3 6 0 4-3 4 0"/></svg></div>
+    <div class="grow"></div>
+    <div class="item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.5-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.5l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg></div>
+  </aside>
+
+  <header class="topbar">
+    <div class="group">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+    </div>
+    <div class="group">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>
+    </div>
+  </header>
+
+  <main class="content">
+    <nav class="tabs">
+      <button class="tab active" data-view="station">Stacja</button>
+      <button class="tab" data-view="daily">5 dni</button>
+      <button class="tab" data-view="sensors">Czujniki</button>
+      <span class="hint">podgląd statyczny · dane demonstracyjne</span>
+    </nav>
+
+    <section id="view-station">
+      <div class="grid-2">
+        <article class="card" id="card-now"></article>
+        <article class="card clock-card" id="card-clock"></article>
+      </div>
+      <article class="card hourly-card" id="card-hourly"></article>
+      <div class="grid-2" style="margin-top:12px">
+        <article class="card" id="card-indoor-home"></article>
+        <article class="card" id="card-indoor-bed"></article>
+      </div>
+    </section>
+
+    <section id="view-daily" class="hidden">
+      <article class="card" id="card-daily"></article>
+      <div class="grid-3" style="margin-top:12px" id="daily-stats"></div>
+    </section>
+
+    <section id="view-sensors" class="hidden">
+      <div class="grid-3" id="sensor-cards"></div>
+      <article class="card" style="margin-top:12px" id="card-station"></article>
+    </section>
+
+    <p class="foot">
+      <span>Makieta wizualna dashboardu — w Home Assistant renderują to karty: clock-weather-card, weather-chart-card, mini-graph-card (HACS).</span>
+      <span>1024 × 600 · tablet ścienny</span>
+    </p>
+  </main>
+</div>
+
+<script>
+  const ICON = {
+    sun: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg>',
+    partly: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="15.6" cy="7.4" r="2.6"/><path d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/></svg>',
+    rain: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path d="M8.5 18.2l-.6 2M12.2 18.2l-.6 2M15.9 18.2l-.6 2"/></svg>',
+    snow: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6.6 15.2h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/><path d="M8.6 18.4v2M12.3 18.4v2M16 18.4v2"/></svg>',
+    fog: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10h11M7 14h13M5 18h9"/><path d="M4 6h7"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 13.4A8.2 8.2 0 1 1 11.3 4a6.6 6.6 0 0 0 8.7 9.4Z"/></svg>',
+  };
+
+  const BIG = {
+    partly: '<svg viewBox="0 0 24 24" width="60" height="60" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="15.6" cy="7.4" r="2.6"/><path d="M15.6 2.6v1M20.4 7.4h1M18.9 4.1l.7-.7"/><path d="M6.4 19h9.1a3.3 3.3 0 0 0 .3-6.6 4.8 4.8 0 0 0-9.1-1.2A3.2 3.2 0 0 0 6.4 19Z"/></svg>',
+    cloud: '<svg viewBox="0 0 24 24" width="60" height="60" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M6.6 18.5h9.7a3.4 3.4 0 0 0 .3-6.8 4.9 4.9 0 0 0-9.3-1.2 3.3 3.3 0 0 0-.7 8Z"/></svg>',
+  };
+
+  const data = {
+    now: {
+      temp: 3.6,
+      condition: 'Pochmurnie',
+      icon: 'cloud',
+      humidity: 66,
+      pressure: 1021,
+      dewpoint: 3.3,
+      wind: 13,
+      windDir: 'SW',
+      uv: 0,
+      sunrise: '07:40',
+      sunset: '15:23',
+      min: -0.4,
+      max: 4.2,
+    },
+    indoor: {
+      living: { name: 'Salon', temp: 21.4, humidity: 48, trend: '+0.2', battery: 92, trend24: [20.4, 20.6, 20.9, 21.2, 21.6, 21.9, 22.1, 22.0, 21.8, 21.6, 21.5, 21.4, 21.3, 21.4, 21.6, 21.8, 22.0, 22.2, 22.1, 21.9, 21.6, 21.4, 21.3, 21.4] },
+      bedroom: { name: 'Sypialnia', temp: 19.8, humidity: 52, trend: '-0.1', battery: 78, trend24: [19.2, 19.0, 18.9, 18.9, 19.1, 19.4, 19.7, 19.9, 20.0, 19.9, 19.8, 19.7, 19.6, 19.6, 19.7, 19.8, 19.9, 19.9, 19.8, 19.7, 19.6, 19.6, 19.7, 19.8] },
+    },
+    hourly: [
+      { time: '23:00', t: 3.4, icon: 'rain', rain: 1.0 },
+      { time: '00:00', t: 3.2, icon: 'rain', rain: 1.0 },
+      { time: '01:00', t: 2.7, icon: 'rain', rain: 1.0 },
+      { time: '02:00', t: 3.3, icon: 'rain', rain: 1.0 },
+      { time: '03:00', t: 2.3, icon: 'cloud', rain: 0 },
+      { time: '04:00', t: 2.4, icon: 'cloud', rain: 0 },
+      { time: '05:00', t: 1.9, icon: 'partly', rain: 0 },
+      { time: '06:00', t: 2.1, icon: 'rain', rain: 0.6 },
+    ],
+    daily: [
+      { day: 'Dzisiaj', icon: 'rain', min: -0.4, max: 4.2, prob: 80, rain: 3.1 },
+      { day: 'Czwartek', icon: 'cloud', min: -1.2, max: 2.8, prob: 35, rain: 0.4 },
+      { day: 'Piątek', icon: 'snow', min: -3.4, max: 0.9, prob: 65, rain: 1.8 },
+      { day: 'Sobota', icon: 'partly', min: -2.0, max: 1.4, prob: 15, rain: 0 },
+      { day: 'Niedziela', icon: 'partly', min: 0.5, max: 3.1, prob: 25, rain: 0.2 },
+    ],
+  };
+
+  const fmt1 = (n) => n.toFixed(1).replace('.', ',');
+  const el = (id) => document.getElementById(id);
+
+  function cardNow() {
+    const n = data.now;
+    el('card-now').innerHTML = `
+      <div class="card-title">${ICON[n.icon]} Jednodniowa</div>
+      <div class="now-main">
+        <div class="now-temp">${fmt1(n.temp)}<span class="unit">°C</span></div>
+        <div class="now-icon">${BIG[n.icon] || BIG.cloud}</div>
+      </div>
+      <div class="now-cond">${n.condition}</div>
+      <div class="now-rows">
+        <span class="k">Wilgotność</span><span class="v">${n.humidity} %</span>
+        <span class="k">Ciśnienie</span><span class="v">${n.pressure} hPa</span>
+        <span class="k">Punkt rosy</span><span class="v">${fmt1(n.dewpoint)} °C</span>
+        <span class="k">Wiatr</span><span class="v">${n.wind} km/h ${n.windDir}</span>
+        <span class="k">Min / maks</span><span class="v">${fmt1(n.min)} / ${fmt1(n.max)} °C</span>
+      </div>`;
+  }
+
+  function cardClock() {
+    const n = data.now;
+    el('card-clock').innerHTML = `
+      <div class="clock"><span id="clock-time">--:--</span><span class="sec" id="clock-sec">:--</span></div>
+      <div class="clock-date" id="clock-date">&nbsp;</div>
+      <div class="clock-extra">
+        <span>${ICON.sun}
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 17V5M7 10l5-5 5 5"/></svg>
+          ${n.sunrise}
+        </span>
+        <span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 7v12M7 14l5 5 5-5"/></svg>
+          ${n.sunset}
+        </span>
+        <span>UV ${n.uv}</span>
+      </div>`;
+    tickClock();
+  }
+
+  function tickClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const t = el('clock-time');
+    const s = el('clock-sec');
+    const d = el('clock-date');
+    if (t) t.textContent = hh + ':' + mm;
+    if (s) s.textContent = ':' + ss;
+    if (d) {
+      const days = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+      const months = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
+      d.textContent = days[now.getDay()] + ' ' + now.getDate() + ' ' + months[now.getMonth()];
+    }
+  }
+
+  function cardHourly() {
+    const list = data.hourly;
+    const n = list.length;
+    const temps = list.map((h) => h.t);
+    const min = Math.min(...temps);
+    const max = Math.max(...temps);
+    const span = Math.max(max - min, 2.5);
+    const yOf = (t) => 74 - ((t - min) / span) * 54;
+
+    let path = 'M 0 ' + yOf(list[0].t).toFixed(2);
+    for (let i = 1; i < n; i++) {
+      path += ' H ' + ((i / n) * 100).toFixed(3) + ' V ' + yOf(list[i].t).toFixed(2);
+    }
+    path += ' H 100';
+
+    const pills = list.map((h) =>
+      `<div class="pill-col"><span class="pill ${h === list[0] ? 'now' : ''}" style="top:${yOf(h.t).toFixed(2)}%">${fmt1(h.t)}°</span></div>`
+    ).join('');
+
+    const cells = list.map((h) =>
+      `<div class="hour-cell">
+        <div>${h.time}</div>
+        <div class="icon">${ICON[h.icon]}</div>
+        <div class="rain ${h.rain ? '' : 'none'}">${h.rain ? h.rain.toFixed(1) + ' mm' : '—'}</div>
+      </div>`
+    ).join('');
+
+    el('card-hourly').innerHTML = `
+      <div class="card-title">Prognoza godzinowa
+        <span style="margin-left:auto;color:var(--dim);text-transform:none;letter-spacing:0">najbliższe 8 h</span>
+      </div>
+      <div class="chart-area">
+        <svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#5aa9ff" stop-opacity=".22" />
+              <stop offset="100%" stop-color="#5aa9ff" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="${path} L 100 100 L 0 100 Z" fill="url(#grad)" stroke="none" />
+          <path d="${path}" fill="none" stroke="#7f93a8" stroke-width="1.1" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="pills" style="grid-template-columns:repeat(${n},1fr)">${pills}</div>
+      </div>
+      <div class="hours-row" style="grid-template-columns:repeat(${n},1fr)">${cells}</div>`;
+  }
+
+  function sparkline(values, color) {
+    const w = 100;
+    const h = 40;
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = Math.max(max - min, 0.6);
+    const pts = values.map((v, i) => {
+      const x = (i / (values.length - 1)) * w;
+      const y = h - ((v - min) / span) * (h - 6) - 3;
+      return x.toFixed(2) + ',' + y.toFixed(2);
+    }).join(' ');
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+    </svg>`;
+  }
+
+  function cardIndoor(target, s) {
+    el(target).innerHTML = `
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 11 12 3l9 8"/><path d="M6 10v10h12V10"/></svg>
+        ${s.name}
+      </div>
+      <div class="sensor-head">
+        <div class="sensor-val">${fmt1(s.temp)}<span class="unit">°C</span></div>
+        <div class="sensor-sub">wilgotność ${s.humidity} %</div>
+      </div>
+      <div class="sensor-sub">zmiana 24 h ${s.trend} °C · bateria ${s.battery} %</div>
+      ${sparkline(s.trend24, '#5aa9ff')}`;
+  }
+
+  function cardDaily() {
+    const all = data.daily;
+    const lo = Math.min(...all.map((d) => d.min));
+    const hi = Math.max(...all.map((d) => d.max));
+    const scale = (v) => ((v - lo) / Math.max(hi - lo, 1)) * 100;
+    const rows = all.map((d) => `
+      <div class="day-row">
+        <span class="name">${d.day}</span>
+        <span style="color:#b9cee3">${ICON[d.icon]}</span>
+        <span class="bar"><i style="left:${scale(d.min).toFixed(1)}%;right:${(100 - scale(d.max)).toFixed(1)}%"></i></span>
+        <span class="range">${fmt1(d.min)}° / ${fmt1(d.max)}° <span class="prob">${d.prob} %</span></span>
+      </div>`).join('');
+    el('card-daily').innerHTML = `
+      <div class="card-title">Prognoza 5-dniowa · Met.no</div>
+      ${rows}`;
+  }
+
+  function dailyStats() {
+    const all = data.daily;
+    const lo = Math.min(...all.map((d) => d.min));
+    const hi = Math.max(...all.map((d) => d.max));
+    const rain = all.reduce((a, d) => a + d.rain, 0);
+    const stats = [
+      { t: 'Najcieplejszy dzień', v: fmt1(hi) + ' °C', s: all[0].day },
+      { t: 'Najzimniejsza noc', v: fmt1(lo) + ' °C', s: all[2].day },
+      { t: 'Suma opadów', v: rain.toFixed(1) + ' mm', s: 'na 5 dni' },
+    ];
+    el('daily-stats').innerHTML = stats.map((s) => `
+      <article class="card">
+        <div class="card-title">${s.t}</div>
+        <div class="sensor-val">${s.v}</div>
+        <div class="sensor-sub">${s.s}</div>
+      </article>`).join('');
+  }
+
+  function sensorCards() {
+    const cards = [
+      { name: 'Salon · temperatura', value: fmt1(data.indoor.living.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.living.battery + ' %', series: data.indoor.living.trend24, color: '#5aa9ff' },
+      { name: 'Salon · wilgotność', value: String(data.indoor.living.humidity), unit: '%', sub: 'min 43 % / maks 54 % (24 h)', series: [46, 47, 48, 49, 48, 47, 48, 49, 50, 49, 48, 47, 48, 48, 49, 50, 51, 50, 49, 48, 48, 47, 48, 48], color: '#7fd0a8' },
+      { name: 'Sypialnia · temperatura', value: fmt1(data.indoor.bedroom.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.bedroom.battery + ' %', series: data.indoor.bedroom.trend24, color: '#f0b74f' },
+    ];
+    el('sensor-cards').innerHTML = cards.map((c) => `
+      <article class="card">
+        <div class="card-title">${c.name}</div>
+        <div class="sensor-val">${c.value}<span class="unit">${c.unit}</span></div>
+        <div class="sensor-sub">${c.sub}</div>
+        ${sparkline(c.series, c.color)}
+      </article>`).join('');
+
+    const n = data.now;
+    el('card-station').innerHTML = `
+      <div class="card-title">Stacja zewnętrzna</div>
+      <div class="meta-grid">
+        <span class="k">Temperatura</span><span class="v">${fmt1(n.temp)} °C</span>
+        <span class="k">Wilgotność</span><span class="v">${n.humidity} %</span>
+        <span class="k">Ciśnienie</span><span class="v">${n.pressure} hPa</span>
+        <span class="k">Punkt rosy</span><span class="v">${fmt1(n.dewpoint)} °C</span>
+        <span class="k">Wiatr</span><span class="v">${n.wind} km/h ${n.windDir}</span>
+        <span class="k">Indeks UV</span><span class="v">${n.uv}</span>
+        <span class="k">Wschód</span><span class="v">${n.sunrise}</span>
+        <span class="k">Zachód</span><span class="v">${n.sunset}</span>
+      </div>`;
+  }
+
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b === btn));
+      const view = btn.dataset.view;
+      el('view-station').classList.toggle('hidden', view !== 'station');
+      el('view-daily').classList.toggle('hidden', view !== 'daily');
+      el('view-sensors').classList.toggle('hidden', view !== 'sensors');
+    });
+  });
+
+  cardNow();
+  cardClock();
+  cardHourly();
+  cardIndoor('card-indoor-home', data.indoor.living);
+  cardIndoor('card-indoor-bed', data.indoor.bedroom);
+  cardDaily();
+  dailyStats();
+  sensorCards();
+  setInterval(tickClock, 1000);
+</script>
+</body>
+</html>

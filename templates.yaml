@@ -1,0 +1,52 @@
+# ============================================================
+#  Sensory szablonowe: prognoza Met.no (godzinowa + dzienna)
+# ------------------------------------------------------------
+#  Instalacja:
+#    1. Zapisz plik jako /config/templates.yaml
+#    2. W configuration.yaml dodaj:
+#         template: !include templates.yaml
+#    3. Sprawdź konfigurację i zrestartuj Home Assistanta.
+#
+#  Punkt 1: zamień weather.forecast_dom na swoją encję pogody
+#  (Narzędzia deweloperskie -> Stany -> szukaj "weather.").
+# ============================================================
+
+- triggers:
+    - trigger: time_pattern
+      minutes: /15
+    - trigger: homeassistant
+      event: start
+  actions:
+    - action: weather.get_forecasts
+      target:
+        entity_id: weather.forecast_dom
+      data:
+        type: hourly
+      response_variable: prognoza_godzinowa
+  sensor:
+    - name: Met.no prognoza godzinowa
+      unique_id: metno_prognoza_godzinowa
+      icon: mdi:clock-outline
+      state: "{{ now().isoformat(timespec='seconds') }}"
+      attributes:
+        forecast: "{{ prognoza_godzinowa['weather.forecast_dom'].forecast }}"
+
+- triggers:
+    - trigger: time_pattern
+      minutes: /15
+    - trigger: homeassistant
+      event: start
+  actions:
+    - action: weather.get_forecasts
+      target:
+        entity_id: weather.forecast_dom
+      data:
+        type: daily
+      response_variable: prognoza_dzienna
+  sensor:
+    - name: Met.no prognoza dzienna
+      unique_id: metno_prognoza_dzienna
+      icon: mdi:calendar-week
+      state: "{{ now().isoformat(timespec='seconds') }}"
+      attributes:
+        forecast: "{{ prognoza_dzienna['weather.forecast_dom'].forecast }}"
