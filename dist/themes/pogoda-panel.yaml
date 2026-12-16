@@ -10,7 +10,14 @@
 #  preview/index.html, ktory przy 1024 x 600 zajmuje 536 z 560 px
 #  (z naglowkiem HA) i 536 z 598 px (kiosk) - bez przewijania.
 #
-#  Instalacja:
+#  Instalacja przez HACS (zalecana):
+#    1. Zainstaluj to repo jako Dashboard - plik trafi do
+#       /config/www/community/ha-weather-station/themes/
+#    2. W configuration.yaml:
+#         frontend:
+#           themes: !include_dir_merge_named www/community/ha-weather-station/themes
+#
+#  Instalacja reczna:
 #    1. Zapisz jako /config/themes/pogoda-panel.yaml
 #    2. W configuration.yaml:
 #         frontend:
