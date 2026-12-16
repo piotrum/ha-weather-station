@@ -60,8 +60,10 @@ const DAYS = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "pi�
 const MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
+const VIEW_KEYS = ["station", "daily", "sensors"];
+
 const DEFAULTS = {
-  show_tabs: true,
+  view: "station",
   show_seconds: true,
   show_sparkline: true,
   show_sun: true,
@@ -115,20 +117,6 @@ const STYLE = `
   border-radius: var(--ha-card-border-radius, 13px);
   -webkit-font-smoothing: antialiased;
 }
-.tabs { display: flex; gap: 6px; margin-bottom: var(--ps-gap); flex-wrap: wrap; align-items: center; }
-.tab {
-  border: 1px solid #3a3a3a;
-  background: #101010;
-  color: var(--ps-muted);
-  padding: calc(6 * var(--ps-u)) calc(15 * var(--ps-u));
-  border-radius: 999px;
-  font-size: calc(var(--ps-font) * 0.95);
-  font-family: inherit;
-  cursor: pointer;
-  transition: background .15s, color .15s, border-color .15s;
-}
-.tab:hover { color: #ffffff; border-color: #6a6a6a; }
-.tab.active { background: #ffffff; border-color: #ffffff; color: #000000; }
 .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--ps-gap); }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ps-gap); }
 .card {
@@ -262,12 +250,8 @@ const STYLE = `
 .spark { display: block; width: 100%; height: var(--ps-spark); margin-top: 6px; }
 .tiles { margin-top: var(--ps-gap); }
 .empty { color: var(--ps-dim); font-size: var(--ps-font); padding: 10px 2px; }
-.hidden { display: none; }
 @media (max-width: 720px) {
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tab { transition: none; }
 }
 `;
 
@@ -359,6 +343,7 @@ class PogodaStacjaCard extends HTMLElement {
       throw new Error("Encja w polu entity musi być z domeny weather.*");
     }
     this._config = Object.assign({}, DEFAULTS, config);
+    this._view = VIEW_KEYS.indexOf(config.view) >= 0 ? config.view : DEFAULTS.view;
     this._hourly = null;
     this._daily = null;
     this._fetchedAt = 0;
@@ -612,44 +597,15 @@ class PogodaStacjaCard extends HTMLElement {
   _render() {
     if (!this.shadowRoot || !this._config) return;
     const model = this._model();
-    const hourly = this._hourlyModel();
-    const daily = this._dailyModel();
-    const tabs = this._config.show_tabs
-      ? '<nav class="tabs">' +
-        ["station|Stacja", "daily|5 dni", "sensors|Czujniki"].map((pair) => {
-          const [key, label] = pair.split("|");
-          return '<button class="tab' + (this._view === key ? " active" : "") +
-            '" data-view="' + key + '">' + label + "</button>";
-        }).join("") +
-        "</nav>"
-      : "";
+    const body = this._view === "daily"
+      ? this._dailyView(this._dailyModel())
+      : this._view === "sensors"
+        ? this._sensorsView(model)
+        : this._stationView(model, this._hourlyModel());
     this.shadowRoot.innerHTML =
       "<style>" + STYLE + "</style>" +
-      '<div class="panel">' + tabs +
-      '<section data-section="station"' + (this._view === "station" ? "" : ' class="hidden"') + ">" +
-      this._stationView(model, hourly) + "</section>" +
-      '<section data-section="daily"' + (this._view === "daily" ? "" : ' class="hidden"') + ">" +
-      this._dailyView(daily) + "</section>" +
-      '<section data-section="sensors"' + (this._view === "sensors" ? "" : ' class="hidden"') + ">" +
-      this._sensorsView(model) + "</section>" +
-      "</div>";
-    this._bind();
+      '<div class="panel">' + body + "</div>";
     this._tickClock();
-  }
-
-  _bind() {
-    Array.prototype.forEach.call(this.shadowRoot.querySelectorAll(".tab"), (button) => {
-      button.addEventListener("click", () => {
-        this._view = button.dataset.view;
-        Array.prototype.forEach.call(this.shadowRoot.querySelectorAll(".tab"), (other) => {
-          other.classList.toggle("active", other === button);
-        });
-        Array.prototype.forEach.call(this.shadowRoot.querySelectorAll("section[data-section]"), (section) => {
-          section.classList.toggle("hidden", section.dataset.section !== this._view);
-        });
-        this._tickClock();
-      });
-    });
   }
 
   _nowCard(model) {
@@ -872,7 +828,7 @@ const EDITOR_LABELS = {
   indoor2_humid: "Wilgotność w drugim pokoju",
   forecast_hourly: "Sensor prognozy godzinowej",
   forecast_daily: "Sensor prognozy dziennej",
-  show_tabs: "Pokaż zakładki",
+  view: "Widok karty",
   show_seconds: "Sekundy na zegarze",
   show_sun: "Wschód i zachód słońca",
   show_sparkline: "Wykresy 24 h (historia)",
@@ -899,8 +855,14 @@ const EDITOR_SCHEMA = [
   { name: "indoor2_name", selector: { text: {} } },
 ];
 
+const VIEW_OPTIONS = [
+  { value: "station", label: "Stacja (warunki, zegar, wykres)" },
+  { value: "daily", label: "Prognoza 5 dni" },
+  { value: "sensors", label: "Czujniki" },
+];
+
 const LOOK_SCHEMA = [
-  { name: "show_tabs", selector: { boolean: {} } },
+  { name: "view", selector: { select: { options: VIEW_OPTIONS, mode: "dropdown" } } },
   { name: "show_seconds", selector: { boolean: {} } },
   { name: "show_sun", selector: { boolean: {} } },
   { name: "show_sparkline", selector: { boolean: {} } },
