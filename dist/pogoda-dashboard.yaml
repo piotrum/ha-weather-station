@@ -1,7 +1,12 @@
 # ============================================================
 #  STACJA POGODOWA - dashboard Home Assistant
 # ------------------------------------------------------------
-#  Wklej całość w: Dashboard -> Edytuj -> menu (⋮) -> Edytor surowy
+#  Instalacja przez HACS: plik jest pod
+#    /config/www/community/ha-weather-station/pogoda-dashboard.yaml
+#  i wystarczy wskazać go w lovelace.dashboards (README, sekcja
+#  "Instalacja przez HACS").
+#  Alternatywnie: wklej całość w Dashboard -> Edytuj -> menu (⋮) ->
+#  Edytor surowy.
 #  Wymagane karty HACS: clock-weather-card, weather-chart-card,
 #  mini-graph-card, apexcharts-card, card-mod (opcjonalnie).
 #

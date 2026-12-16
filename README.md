@@ -8,16 +8,98 @@ oraz Twoje czujniki wewnętrzne.
 
 | Plik | Do czego |
 |---|---|
+| `hacs.json` | Manifest HACS/Marketplace — repo instaluje się jako **Dashboard** (instalacja niżej). |
+| `dist/pogoda-dashboard.yaml` | Gotowa konfiguracja dashboardu (3 widoki: Stacja / 5 dni / Czujniki). |
+| `dist/templates.yaml` | Sensory szablonowe z prognozą Met.no (godzinową i dzienną) — potrzebne do wykresów. |
+| `dist/themes/pogoda-panel.yaml` | Motyw HA pod panel 1024 × 600 / 169 ppi: mniejsze karty, ikony i typografia (sekcja 8). |
+| `dist/ha-weather-station.js` | Karta `custom:pogoda-stacja-info` — pokazuje w HA gotowy fragment konfiguracji. |
 | `preview/index.html` | Podgląd wizualny (statyczny, dane demonstracyjne). Otwórz dwuklikiem w przeglądarce — nic nie instalujesz. |
-| `pogoda-dashboard.yaml` | Gotowa konfiguracja dashboardu (3 widoki: Stacja / 5 dni / Czujniki). |
-| `templates.yaml` | Sensory szablonowe z prognozą Met.no (godzinową i dzienną) — potrzebne do wykresów. |
-| `themes/pogoda-panel.yaml` | Motyw HA pod panel 1024 × 600 / 169 ppi: mniejsze karty, ikony i typografia (sekcja 8). |
 | `docs/preview/*.png` | Zrzuty makiety przy 1024 × 600 i 800 × 480 (niżej). |
+
+Katalog `dist/` to **dokładnie to, co instaluje HACS** — trzy pliki YAML i karta JS. Reszta repo
+(podgląd, zrzuty, README) zostaje na GitHubie i nie ląduje w `/config`.
 
 Zakładki w podglądzie: **Stacja**, **5 dni**, **Czujniki**. Nad makietą są przyciski
 **800×480 / 1024×600 · 7″ / 1280×800**, przełącznik **Kiosk** i **miernik mieszczenia się**, który
 podaje, ile pikseli wysokości zajmuje widok i ile zostało zapasu. Makieta renderuje się dokładnie
 w oknie wybranej rozdzielczości, z innymi rozmiarami ikon, wykresu i paddingów (sekcja 8).
+
+## Instalacja przez HACS / Marketplace
+
+Repozytorium jest przygotowane jako **repozytorium typu Dashboard** (frontend). HACS i Marketplace
+nie mają typu „konfiguracja dashboardu", a kategoria Dashboard to jedyna, która przenosi dowolne pliki
+do `/config` — dlatego pakiet YAML-i jedzie właśnie tędy.
+
+### 0. Metadane repozytorium (raz, po stronie GitHuba)
+
+HACS wymaga od repozytorium **opisu** i **topics** — bez nich nie przejdzie walidacji do sklepu
+(dla repozytorium dodawanego ręcznie nie blokuje instalacji, ale warto je uzupełnić):
+
+- opis: `Dashboard Home Assistant na panel 7" 1024×600 (169 ppi): motyw, sensory prognozy Met.no i karta informacyjna.`
+- topics: `home-assistant`, `hacs`, `lovelace`, `dashboard`, `theme`, `weather`
+
+Ustawiasz to w **Settings → General → Description** oraz obok pola *Topics* na stronie repozytorium.
+
+### 1. Dodaj repozytorium
+
+- **Home Assistant 2026.11+ (Marketplace):** Ustawienia → **Marketplace** → menu ⋮ →
+  **Repozytoria własne** → URL `https://github.com/piotrum/ha-weather-station`, typ **Dashboard** →
+  **Dodaj**.
+- **Home Assistant do 2026.10 (HACS):** HACS → menu ⋮ → **Custom repositories** → ten sam URL,
+  kategoria **Dashboard**.
+
+### 2. Zainstaluj
+
+Otwórz repozytorium → **Zainstaluj**. HACS kopiuje **tylko zawartość `dist/`** (nie całe repo):
+
+```
+/config/www/community/ha-weather-station/
+├── ha-weather-station.js      # karta custom:pogoda-stacja-info (opcjonalna)
+├── pogoda-dashboard.yaml      # dashboard
+├── templates.yaml             # sensory szablonowe z prognozą
+└── themes/pogoda-panel.yaml   # motyw
+```
+
+Plik JS trafia dodatkowo na listę zasobów dashboardu — to on rejestruje kartę
+`custom:pogoda-stacja-info`, która pokazuje w HA gotowy fragment konfiguracji.
+
+### 3. Dopisz do `configuration.yaml`
+
+```yaml
+lovelace:
+  dashboards:
+    pogoda-stacja:
+      mode: yaml
+      filename: www/community/ha-weather-station/pogoda-dashboard.yaml
+      title: Stacja pogodowa
+      icon: mdi:weather-partly-cloudy
+      show_in_sidebar: true
+
+frontend:
+  themes: !include_dir_merge_named www/community/ha-weather-station/themes
+
+template: !include www/community/ha-weather-station/templates.yaml
+```
+
+Dwie pułapki, jeśli masz już te sekcje w konfiguracji:
+
+- **`frontend: themes:`** może być tylko jedno. Jeśli używasz `themes: !include_dir_merge_named themes`,
+  skopiuj `www/community/ha-weather-station/themes/pogoda-panel.yaml` do `/config/themes/` zamiast
+  dodawać drugi klucz (albo trzymaj wszystkie motywy w jednym katalogu i wskaż go raz).
+- **`template:`** też może wystąpić raz. Jeśli masz `template: !include_dir_merge_list templates/`,
+  przenieś `templates.yaml` do tego katalogu zamiast dodawać drugi klucz.
+
+### 4. Sprawdź i zrestartuj
+
+Narzędzia deweloperskie → YAML → **Sprawdź konfigurację**, potem restart. Dashboard pojawi się
+w pasku bocznym jako **Stacja pogodowa**, a motyw wybierzesz **na panelu**: Profil → Motyw →
+`pogoda-panel`. Zostaje podmiana encji — patrz sekcja 4 niżej.
+
+### 5. Aktualizacje
+
+Marketplace/HACS pokaże nową wersję, gdy pojawi się w `main` (repo nie ma wydań, więc instalowana
+jest gałąź domyślna). Po aktualizacji pliku dashboardu wejdź w niego i wybierz ⋮ → **Odśwież** —
+przeładowanie strony przeglądarki nie zawsze wystarcza.
 
 ## Zrzuty ekranu
 
@@ -56,7 +138,8 @@ dostajesz dopiero w Home Assistancie — patrz sekcja 5A.
 
 ## 2. Karty HACS
 
-Zainstaluj przez HACS → Frontend:
+To osobne repozytoria kart — **nie** są częścią tego repo i instalujesz je jako typ *Dashboard*
+(frontend). Zainstaluj przez HACS → Frontend:
 
 - `clock-weather-card` (karta pogody + zegar + prognoza dzienna)
 - `apexcharts-card` (wykres godzinowy jako ciągła linia + zakres min/max na 5 dni)
@@ -69,10 +152,13 @@ Po instalacji: **Ustawienia → Pulpit → Przeładuj**.
 ## 3. Prognoza godzinowa i dzienna
 
 Met.no (wbudowana integracja **Forecast**) jest darmowe i nie wymaga klucza API. Jego encja
-`weather` nie udostępnia prognozy bezpośrednio w atrybutach, dlatego `templates.yaml` tworzy dwa
-sensory z prognozą w atrybutach.
+`weather` nie udostępnia prognozy bezpośrednio w atrybutach, dlatego `dist/templates.yaml` tworzy dwa
+sensory z prognozą w atrybutach. Po instalacji przez HACS plik leży już w
+`/config/www/community/ha-weather-station/templates.yaml` i wystarczy sekcja 3 instalacji.
 
-1. Zapisz `templates.yaml` jako `/config/templates.yaml`.
+Wariant ręczny (bez HACS):
+
+1. Zapisz `dist/templates.yaml` jako `/config/templates.yaml`.
 2. W `configuration.yaml` dodaj:
 
    ```yaml
@@ -88,7 +174,8 @@ z czujników, a prognoza nadal z Met.no.
 
 ## 4. Podmień encje
 
-W `pogoda-dashboard.yaml` wyszukaj `ZMIEN` (Ctrl+F) i uzupełnij:
+W `dist/pogoda-dashboard.yaml` (po instalacji przez HACS:
+`/config/www/community/ha-weather-station/pogoda-dashboard.yaml`) wyszukaj `ZMIEN` (Ctrl+F) i uzupełnij:
 
 | Encja w pliku | Co wpisać |
 |---|---|
@@ -108,7 +195,7 @@ prognozy widzisz odczyt z **Twojego** czujnika, nie z modelu.
 ### A. Prawdziwy Lovelace (tryb YAML) — wierny podgląd 1:1
 
 Ten wariant renderuje dashboard dokładnie tak, jak zrobi to Home Assistant, bo renderuje go sam
-frontend HA. Plik zostaje jeden: skopiuj `pogoda-dashboard.yaml` do `/config/pogoda-dashboard.yaml`
+frontend HA. Plik zostaje jeden: skopiuj `dist/pogoda-dashboard.yaml` do `/config/pogoda-dashboard.yaml`
 i dopisz w `configuration.yaml`:
 
 ```yaml
@@ -134,7 +221,7 @@ Uwaga: w trybie YAML zmiany robisz **tylko w pliku** — edytor z UI nie zapisze
 
 ### B. Szybki wklejony dashboard (tryb storage)
 
-Dashboard → **Edytuj** → menu (⋮) → **Edytor surowy** → wklej całość `pogoda-dashboard.yaml` → Zapisz.
+Dashboard → **Edytuj** → menu (⋮) → **Edytor surowy** → wklej całość `dist/pogoda-dashboard.yaml` → Zapisz.
 Wygodne do eksperymentów, ale wersje rozjeżdżają się z plikiem w repo.
 
 ## 6. Wykres godzinowy — ciągła linia i co można zmienić
@@ -234,7 +321,8 @@ panelu skaluje stronę — patrz „Skalowanie w przeglądarce" niżej.
 
 ### Motyw `pogoda-panel`
 
-1. Zapisz `themes/pogoda-panel.yaml` jako `/config/themes/pogoda-panel.yaml`.
+1. Zapisz `dist/themes/pogoda-panel.yaml` jako `/config/themes/pogoda-panel.yaml` (przy instalacji
+   przez HACS plik jest już w `/config/www/community/ha-weather-station/themes/` — patrz sekcja 3 instalacji).
 2. W `configuration.yaml`:
 
    ```yaml
@@ -251,7 +339,7 @@ i kolory z makiety. Wartości są zsynchronizowane z presetem `panel7` w podglą
 
 ### Co jeszcze zostało dostrojone pod 600 px
 
-W `pogoda-dashboard.yaml` (inaczej karty same zjadają wysokość):
+W `dist/pogoda-dashboard.yaml` (inaczej karty same zjadają wysokość):
 
 | Ustawienie | Było | Jest | Dlaczego |
 |---|---|---|---|

@@ -1,7 +1,13 @@
 # ============================================================
 #  Sensory szablonowe: prognoza Met.no (godzinowa + dzienna)
 # ------------------------------------------------------------
-#  Instalacja:
+#  Instalacja przez HACS (zalecana):
+#    1. Zainstaluj to repo jako Dashboard - plik trafi do
+#       /config/www/community/ha-weather-station/templates.yaml
+#    2. W configuration.yaml:
+#         template: !include www/community/ha-weather-station/templates.yaml
+#
+#  Instalacja reczna:
 #    1. Zapisz plik jako /config/templates.yaml
 #    2. W configuration.yaml dodaj:
 #         template: !include templates.yaml
