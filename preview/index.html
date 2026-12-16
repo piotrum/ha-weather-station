@@ -212,7 +212,10 @@
   .day-row .prob { color: var(--rain); font-size: 11.5px; text-align: right; }
 
   /* ---- czujniki ---- */
-  .sensor-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .indoor-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .indoor-temp { font-size: calc(var(--sensor-size) * 1.611); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .indoor-humid { font-size: calc(var(--sensor-size) * 1.333); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .indoor-temp .unit, .indoor-humid .unit { font-size: .5em; color: var(--dim); margin-left: 3px; }
   .sensor-val { font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; }
   .sensor-val .unit { font-size: .5em; color: var(--muted); margin-left: 3px; }
   .sensor-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
@@ -603,11 +606,10 @@
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 11 12 3l9 8"/><path d="M6 10v10h12V10"/></svg>
         ${s.name}
       </div>
-      <div class="sensor-head">
-        <div class="sensor-val">${fmt1(s.temp)}<span class="unit">°C</span></div>
-        <div class="sensor-sub">wilgotność ${s.humidity} %</div>
-      </div>
-      <div class="sensor-sub">zmiana 24 h ${s.trend} °C · bateria ${s.battery} %</div>`;
+      <div class="indoor-row">
+        <div class="indoor-temp">${fmt1(s.temp)}<span class="unit">°C</span></div>
+        <div class="indoor-humid">${s.humidity}<span class="unit">%</span></div>
+      </div>`;
   }
 
   function cardDaily() {
