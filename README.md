@@ -79,13 +79,17 @@ karta pojawiła się na liście kart. Nie trzeba restartować Home Assistanta.
 ### 3. Dodaj kartę
 
 Dashboard → **Dodaj kartę** → wyszukaj **Stacja pogodowa (panel 7")** → wybierz encję pogody
-w edytorze → **Zapisz**.
+i widok (`Stacja` / `Prognoza 5 dni` / `Czujniki`) w edytorze → **Zapisz**.
+
+Karta nie ma paska zakładek — jeden panel HA pokazuje jeden widok. Dla trzech widoków zrób trzy
+zakładki dashboardu, każda z własną kartą i innym `view`.
 
 W trybie YAML to samo wygląda tak:
 
 ```yaml
 type: custom:pogoda-stacja
 entity: weather.forecast_dom
+view: station
 indoor_name: Salon
 indoor_temp: sensor.temperatura_salon
 indoor_humid: sensor.wilgotnosc_salon
@@ -136,7 +140,7 @@ Czerń i biel, bez akcentów kolorystycznych w typografii:
 
 | Nazwa | Typ | Domyślnie | Opis |
 |---|---|---|---|
-| `show_tabs` | boolean | `true` | Zakładki Stacja / 5 dni / Czujniki wewnątrz karty. `false` pokazuje samą Stację. |
+| `view` | string | `station` | Który widok pokazuje karta: `station` (warunki, zegar, wykres), `daily` (prognoza 5 dni) albo `sensors` (czujniki). Karta nie ma zakładek — widok wybierasz raz w konfiguracji i robisz osobny panel na każdy widok. |
 | `show_seconds` | boolean | `true` | Sekundy na zegarze. |
 | `show_sun` | boolean | `true` | Wschód i zachód słońca pod zegarem. |
 | `show_sparkline` | boolean | `true` | Wykresy 24 h w kartach czujników (wymagają historii w Recorderze). |
@@ -183,12 +187,11 @@ konsekwencje tej gęstości:
 - **Wysokość jest dobrem rzadkim.** Nagłówek HA i pasek boczny zjadają ~40 px wysokości i ~50 px
   szerokości. Kiosk daje karcie pełne 1024 × 600 px.
 
-Przy 1024 × 600 karta zajmuje **~513 z 560 px** dostępnych z nagłówkiem HA i tyle samo w kiosku,
-więc nie przewija się. Rozmiary są dodatkowo ograniczone od góry, żeby na niższym ekranie nic nie
+Przy 1024 × 600 widok Stacji zajmuje **~476 z 560 px** dostępnych z nagłówkiem HA (w kiosku
+tyle samo), więc nie przewija się. Rozmiary są dodatkowo ograniczone od góry, żeby na niższym ekranie nic nie
 wychodziło poza kartę: tekst `min(font_size, 2,4 vh)`, zegar `min(clock_size, 22 vh)`, temperatura
 `min(temp_size, 13,5 vh)`, a odstępy i paddingi skalują się razem z wysokością panelu. Na 800 × 480
-(5″) karta zajmuje ~434 px, czyli mieści się w kiosku (pełne 480 px), a z nagłówkiem HA brakuje
-kilkunastu pikseli — tam warto zejść z `clock_size` do ~96 i `temp_size` do ~56.
+(5″) Stacja zajmuje ~404 px, czyli mieści się także z nagłówkiem HA (~408 px użytecznych).
 
 ### Rozdzielczość panelu przez SSH
 

@@ -7,7 +7,7 @@
 #  Home Assistanta, a jednoczesnie mniejsza niz na tablecie.
 #
 #  Wartosci sa zsynchronizowane z presetem "panel7" w
-#  preview/index.html, ktory przy 1024 x 600 zajmuje ~513 z 560 px
+#  preview/index.html, ktory przy 1024 x 600 zajmuje ~476 z 560 px
 #  (z naglowkiem HA) i z 598 px (kiosk) - bez przewijania.
 #
 #  Instalacja przez HACS (zalecana):
