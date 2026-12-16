@@ -19,6 +19,10 @@ Zakładki w podglądzie: **Stacja**, **5 dni**, **Czujniki**.
 Otwórz `preview/index.html` w przeglądarce. Zegar chodzi na żywo, reszta to dane przykładowe.
 Podgląd nie łączy się z Home Assistantem — po wgraniu YAML-a identyczny układ renderują karty HA.
 
+Podgląd jest **makietą**: odtwarza układ, kolory i wykresy, ale nie renderuje prawdziwych kart
+Lovelace (to web components HA, które potrzebują backendu i Twoich encji). Wierny podgląd 1:1
+dostajesz dopiero w Home Assistancie — patrz sekcja 5A.
+
 ## 2. Karty HACS
 
 Zainstaluj przez HACS → Frontend:
@@ -70,7 +74,37 @@ prognozy widzisz odczyt z **Twojego** czujnika, nie z modelu.
 
 ## 5. Wgranie dashboardu
 
+### A. Prawdziwy Lovelace (tryb YAML) — wierny podgląd 1:1
+
+Ten wariant renderuje dashboard dokładnie tak, jak zrobi to Home Assistant, bo renderuje go sam
+frontend HA. Plik zostaje jeden: skopiuj `pogoda-dashboard.yaml` do `/config/pogoda-dashboard.yaml`
+i dopisz w `configuration.yaml`:
+
+```yaml
+lovelace:
+  mode: storage          # pozostałe dashboardy zostają edytowalne z UI
+  dashboards:
+    pogoda-stacja:
+      mode: yaml
+      title: Stacja pogodowa
+      icon: mdi:weather-partly-cloudy
+      show_in_sidebar: true
+      filename: pogoda-dashboard.yaml
+```
+
+Potem **Narzędzia deweloperskie → YAML → Sprawdź konfigurację**, restart HA i wejdź na:
+
+- komputer: `http://<twoj-ha>:8123/pogoda-stacja/0`
+- iPad / tablet: `http://<twoj-ha>:8123/pogoda-stacja/0?kiosk` (ukrycie paska bocznego wymaga karty
+  `kiosk-mode` lub `browser_mod`; bez nich widok i tak otworzy się na pełnym ekranie po „Dodaj do
+  ekranu początkowego”)
+
+Uwaga: w trybie YAML zmiany robisz **tylko w pliku** — edytor z UI nie zapisze tych widoków.
+
+### B. Szybki wklejony dashboard (tryb storage)
+
 Dashboard → **Edytuj** → menu (⋮) → **Edytor surowy** → wklej całość `pogoda-dashboard.yaml` → Zapisz.
+Wygodne do eksperymentów, ale wersje rozjeżdżają się z plikiem w repo.
 
 ## 6. Wykres godzinowy — ciągła linia i co można zmienić
 
