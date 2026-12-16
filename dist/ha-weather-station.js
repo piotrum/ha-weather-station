@@ -234,7 +234,10 @@ const STYLE = `
   background: linear-gradient(90deg, #4a4a4a, #a8a8a8 55%, #ffffff);
 }
 .day-row .prob { color: var(--ps-rain); font-size: calc(var(--ps-font) * .9); }
-.sensor-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.indoor-row { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--ps-gap) * 2); }
+.indoor-temp { font-size: calc(58 * var(--ps-u)); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.indoor-humid { font-size: calc(48 * var(--ps-u)); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--ps-muted); }
+.indoor-temp .unit, .indoor-humid .unit { font-size: .5em; color: var(--ps-dim); margin-left: 3px; }
 .sensor-val { font-size: var(--ps-sensor-size); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .sensor-val .unit { font-size: .5em; color: var(--ps-muted); margin-left: 3px; }
 .sensor-sub { font-size: var(--ps-font); color: var(--ps-dim); margin-top: 1px; }
@@ -693,22 +696,20 @@ class PogodaStacjaCard extends HTMLElement {
       "</article>";
   }
 
-  _indoorCard(name, tempId, humidId, color, withSpark) {
+  _indoorCard(name, tempId, humidId) {
     const temp = this._num(tempId, NaN);
     const humidity = this._num(humidId, NaN);
     const unit = this._unit(tempId, "°C");
-    const trend = this._trend(tempId);
-    const series = this._history[tempId] || [];
-    const sub = trend ? "zmiana 24 h " + trend + " " + unit : "brak historii 24 h";
+    const humidUnit = this._unit(humidId, "%");
     return '<article class="card">' +
       '<div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 11 12 3l9 8"/><path d="M6 10v10h12V10"/></svg>' +
       esc(name) + "</div>" +
-      '<div class="sensor-head">' +
-      '<div class="sensor-val">' + fmt1(temp) + '<span class="unit">' + esc(unit) + "</span></div>" +
-      '<div class="sensor-sub">' + (Number.isFinite(humidity) ? "wilgotność " + Math.round(humidity) + " %" : "—") + "</div>" +
+      '<div class="indoor-row">' +
+      '<div class="indoor-temp">' + fmt1(temp) + '<span class="unit">' + esc(unit) + "</span></div>" +
+      (Number.isFinite(humidity)
+        ? '<div class="indoor-humid">' + Math.round(humidity) + '<span class="unit">' + esc(humidUnit) + "</span></div>"
+        : "") +
       "</div>" +
-      '<div class="sensor-sub">' + sub + "</div>" +
-      (withSpark && this._config.show_sparkline ? sparkline(series, color) : "") +
       "</article>";
   }
 
@@ -717,10 +718,10 @@ class PogodaStacjaCard extends HTMLElement {
       this._hourlyCard(hourly) +
       '<div class="grid-2 tiles">' +
       (this._config.indoor_temp
-        ? this._indoorCard(this._config.indoor_name || "Salon", this._config.indoor_temp, this._config.indoor_humid, "#ffffff", false)
+        ? this._indoorCard(this._config.indoor_name || "Salon", this._config.indoor_temp, this._config.indoor_humid)
         : '<article class="card"><div class="card-title">Czujnik wewnętrzny</div><div class="empty">Wybierz encję w edytorze karty (pole „Czujnik wewnętrzny”).</div></article>') +
       (this._config.indoor2_temp
-        ? this._indoorCard(this._config.indoor2_name || "Sypialnia", this._config.indoor2_temp, this._config.indoor2_humid, "#b8b8b8", false)
+        ? this._indoorCard(this._config.indoor2_name || "Sypialnia", this._config.indoor2_temp, this._config.indoor2_humid)
         : "") +
       "</div>";
   }
