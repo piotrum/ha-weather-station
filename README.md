@@ -164,8 +164,8 @@ przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
 | `font_size` | number | `14` | Bazowy rozmiar tekstu w px (pozostałe elementy skalują się od niego). |
 
 Domyślne wartości są pod czytanie z 3 m. Zegar jest największym elementem i jest **pogrubiony**
-(przy prawej krawędzi), temperatura bieżąca drugim i również **pogrubiona**, a kafle czujników mają
-powiększone wartości i opisy. Wykresy
+(przy prawej krawędzi), temperatura bieżąca drugim i również **pogrubiona** (wycentrowana w lewym
+obszarze nagłówka), a kafle czujników mają powiększone wartości i opisy. Wykresy
 automatycznie dobierają największą czcionkę etykiet temperatur i opadów, jaka mieści się
 w kolumnach: przy 1024 × 600 to **24 px** dla domyślnych 8 godzin / 5 dni (przy 9–12 godzinach
 lub 7 dniach czcionka zmniejsza się stopniowo).
