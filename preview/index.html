@@ -212,10 +212,6 @@
   .day-row .prob { color: var(--rain); font-size: 11.5px; text-align: right; }
 
   /* ---- czujniki ---- */
-  .indoor-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-  .indoor-temp { font-size: calc(var(--sensor-size) * 1.611); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
-  .indoor-humid { font-size: calc(var(--sensor-size) * 1.333); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--muted); }
-  .indoor-temp .unit, .indoor-humid .unit { font-size: .5em; color: var(--dim); margin-left: 3px; }
   .sensor-val { font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; }
   .sensor-val .unit { font-size: .5em; color: var(--muted); margin-left: 3px; }
   .sensor-sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
@@ -384,10 +380,7 @@
         <article class="card clock-card" id="card-clock"></article>
       </div>
       <article class="card hourly-card" id="card-hourly"></article>
-      <div class="grid-2 tiles">
-        <article class="card" id="card-indoor-home"></article>
-        <article class="card" id="card-indoor-bed"></article>
-      </div>
+      <div class="grid-3 tiles" id="station-sensors"></div>
     </section>
 
     <section id="view-daily" class="hidden">
@@ -440,7 +433,7 @@
       max: 4.2,
     },
     indoor: {
-      living: { name: 'Salon', temp: 21.4, humidity: 48, trend: '+0.2', battery: 92, trend24: [20.4, 20.6, 20.9, 21.2, 21.6, 21.9, 22.1, 22.0, 21.8, 21.6, 21.5, 21.4, 21.3, 21.4, 21.6, 21.8, 22.0, 22.2, 22.1, 21.9, 21.6, 21.4, 21.3, 21.4] },
+      living: { name: 'Salon', temp: 21.4, humidity: 48, trend: '+0.2', battery: 92, trend24: [20.4, 20.6, 20.9, 21.2, 21.6, 21.9, 22.1, 22.0, 21.8, 21.6, 21.5, 21.4, 21.3, 21.4, 21.6, 21.8, 22.0, 22.2, 22.1, 21.9, 21.6, 21.4, 21.3, 21.4], humidity24: [47, 46, 45, 44, 43, 44, 45, 47, 49, 51, 53, 54, 53, 51, 49, 47, 46, 45, 46, 48, 50, 49, 47, 48] },
       bedroom: { name: 'Sypialnia', temp: 19.8, humidity: 52, trend: '-0.1', battery: 78, trend24: [19.2, 19.0, 18.9, 18.9, 19.1, 19.4, 19.7, 19.9, 20.0, 19.9, 19.8, 19.7, 19.6, 19.6, 19.7, 19.8, 19.9, 19.9, 19.8, 19.7, 19.6, 19.6, 19.7, 19.8] },
     },
     hourly: [
@@ -600,16 +593,20 @@
     </svg>`;
   }
 
-  function cardIndoor(target, s) {
-    el(target).innerHTML = `
-      <div class="card-title">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 11 12 3l9 8"/><path d="M6 10v10h12V10"/></svg>
-        ${s.name}
-      </div>
-      <div class="indoor-row">
-        <div class="indoor-temp">${fmt1(s.temp)}<span class="unit">°C</span></div>
-        <div class="indoor-humid">${s.humidity}<span class="unit">%</span></div>
-      </div>`;
+  function sensorTiles() {
+    const range = (series) => `min ${Math.min(...series)} % / maks ${Math.max(...series)} % (24 h)`;
+    const cards = [
+      { name: 'Salon · temperatura', value: fmt1(data.indoor.living.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.living.battery + ' %', series: data.indoor.living.trend24, color: '#ffffff' },
+      { name: 'Salon · wilgotność', value: String(data.indoor.living.humidity), unit: '%', sub: range(data.indoor.living.humidity24), series: data.indoor.living.humidity24, color: '#c8c8c8' },
+      { name: 'Sypialnia · temperatura', value: fmt1(data.indoor.bedroom.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.bedroom.battery + ' %', series: data.indoor.bedroom.trend24, color: '#ffffff' },
+    ];
+    return cards.map((c) => `
+      <article class="card">
+        <div class="card-title">${c.name}</div>
+        <div class="sensor-val">${c.value}<span class="unit">${c.unit}</span></div>
+        <div class="sensor-sub">${c.sub}</div>
+        ${sparkline(c.series, c.color)}
+      </article>`).join('');
   }
 
   function cardDaily() {
@@ -648,18 +645,7 @@
   }
 
   function sensorCards() {
-    const cards = [
-      { name: 'Salon · temperatura', value: fmt1(data.indoor.living.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.living.battery + ' %', series: data.indoor.living.trend24, color: '#ffffff' },
-      { name: 'Salon · wilgotność', value: String(data.indoor.living.humidity), unit: '%', sub: 'min 43 % / maks 54 % (24 h)', series: [46, 47, 48, 49, 48, 47, 48, 49, 50, 49, 48, 47, 48, 48, 49, 50, 51, 50, 49, 48, 48, 47, 48, 48], color: '#c8c8c8' },
-      { name: 'Sypialnia · temperatura', value: fmt1(data.indoor.bedroom.temp), unit: '°C', sub: 'czujnik wewnętrzny · bateria ' + data.indoor.bedroom.battery + ' %', series: data.indoor.bedroom.trend24, color: '#ffffff' },
-    ];
-    el('sensor-cards').innerHTML = cards.map((c) => `
-      <article class="card">
-        <div class="card-title">${c.name}</div>
-        <div class="sensor-val">${c.value}<span class="unit">${c.unit}</span></div>
-        <div class="sensor-sub">${c.sub}</div>
-        ${sparkline(c.series, c.color)}
-      </article>`).join('');
+    el('sensor-cards').innerHTML = sensorTiles();
 
     const n = data.now;
     el('card-station').innerHTML = `
@@ -690,8 +676,7 @@
   cardNow();
   cardClock();
   cardHourly();
-  cardIndoor('card-indoor-home', data.indoor.living);
-  cardIndoor('card-indoor-bed', data.indoor.bedroom);
+  el('station-sensors').innerHTML = sensorTiles();
   cardDaily();
   dailyStats();
   sensorCards();

@@ -234,10 +234,6 @@ const STYLE = `
   background: linear-gradient(90deg, #4a4a4a, #a8a8a8 55%, #ffffff);
 }
 .day-row .prob { color: var(--ps-rain); font-size: calc(var(--ps-font) * .9); }
-.indoor-row { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--ps-gap) * 2); }
-.indoor-temp { font-size: calc(58 * var(--ps-u)); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.indoor-humid { font-size: calc(48 * var(--ps-u)); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--ps-muted); }
-.indoor-temp .unit, .indoor-humid .unit { font-size: .5em; color: var(--ps-dim); margin-left: 3px; }
 .sensor-val { font-size: var(--ps-sensor-size); font-weight: 300; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .sensor-val .unit { font-size: .5em; color: var(--ps-muted); margin-left: 3px; }
 .sensor-sub { font-size: var(--ps-font); color: var(--ps-dim); margin-top: 1px; }
@@ -395,7 +391,8 @@ class PogodaStacjaCard extends HTMLElement {
   _watched() {
     const c = this._config || {};
     return [c.entity, c.temp, c.humid, c.press, c.dew_point, c.windspeed, c.winddir, c.uv,
-      c.indoor_temp, c.indoor_humid, c.indoor2_temp, c.indoor2_humid, c.sun_entity].filter(Boolean);
+      c.indoor_temp, c.indoor_humid, c.indoor_battery, c.indoor2_temp, c.indoor2_humid, c.indoor2_battery,
+      c.sun_entity].filter(Boolean);
   }
 
   _changed(a, b) {
@@ -502,14 +499,6 @@ class PogodaStacjaCard extends HTMLElement {
         rain: Number.isFinite(item.precipitation) ? item.precipitation : 0,
       };
     }).filter((item) => Number.isFinite(item.min) && Number.isFinite(item.max));
-  }
-
-  _trend(id) {
-    const series = this._history[id];
-    if (!series || series.length < 2) return null;
-    const delta = series[series.length - 1] - series[0];
-    if (!Number.isFinite(delta)) return null;
-    return (delta >= 0 ? "+" : "−") + Math.abs(delta).toFixed(1);
   }
 
   _refresh(force) {
@@ -696,34 +685,55 @@ class PogodaStacjaCard extends HTMLElement {
       "</article>";
   }
 
-  _indoorCard(name, tempId, humidId) {
-    const temp = this._num(tempId, NaN);
-    const humidity = this._num(humidId, NaN);
-    const unit = this._unit(tempId, "°C");
-    const humidUnit = this._unit(humidId, "%");
-    return '<article class="card">' +
-      '<div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 11 12 3l9 8"/><path d="M6 10v10h12V10"/></svg>' +
-      esc(name) + "</div>" +
-      '<div class="indoor-row">' +
-      '<div class="indoor-temp">' + fmt1(temp) + '<span class="unit">' + esc(unit) + "</span></div>" +
-      (Number.isFinite(humidity)
-        ? '<div class="indoor-humid">' + Math.round(humidity) + '<span class="unit">' + esc(humidUnit) + "</span></div>"
-        : "") +
-      "</div>" +
-      "</article>";
+  _indoorTiles() {
+    const c = this._config;
+    const battery = (id) => {
+      const value = this._num(id, NaN);
+      return Number.isFinite(value) ? " · bateria " + Math.round(value) + " %" : "";
+    };
+    const range = (id, suffix) => {
+      const series = this._history[id] || [];
+      if (series.length < 2) return "";
+      return "min " + Math.round(Math.min.apply(null, series)) + suffix +
+        " / maks " + Math.round(Math.max.apply(null, series)) + suffix + " (24 h)";
+    };
+    const tiles = [];
+    const add = (title, id, fallbackUnit, digits, color, sub) => {
+      if (!id) return;
+      const unit = this._unit(id, fallbackUnit);
+      const suffix = unit === "%" ? " %" : " " + unit;
+      const value = this._num(id, NaN);
+      tiles.push('<article class="card">' +
+        '<div class="card-title">' + esc(title) + "</div>" +
+        '<div class="sensor-val">' +
+        (digits ? fmt1(value) : Number.isFinite(value) ? Math.round(value) : "—") +
+        '<span class="unit">' + esc(unit) + "</span></div>" +
+        '<div class="sensor-sub">' + esc(sub(suffix) || "czujnik wewnętrzny") + "</div>" +
+        (c.show_sparkline ? sparkline(this._history[id] || [], color) : "") +
+        "</article>");
+    };
+    const name = c.indoor_name || "Salon";
+    const name2 = c.indoor2_name || "Sypialnia";
+    add(name + " · temperatura", c.indoor_temp, "°C", true, "#ffffff",
+      () => "czujnik wewnętrzny" + battery(c.indoor_battery));
+    add(name + " · wilgotność", c.indoor_humid, "%", false, "#c8c8c8",
+      (suffix) => range(c.indoor_humid, suffix));
+    add(name2 + " · temperatura", c.indoor2_temp, "°C", true, "#ffffff",
+      () => "czujnik wewnętrzny" + battery(c.indoor2_battery));
+    add(name2 + " · wilgotność", c.indoor2_humid, "%", false, "#c8c8c8",
+      (suffix) => range(c.indoor2_humid, suffix));
+    if (!tiles.length) {
+      return '<article class="card"><div class="card-title">Czujnik wewnętrzny</div>' +
+        '<div class="empty">Wybierz encję w edytorze karty (pole „Czujnik wewnętrzny”).</div></article>';
+    }
+    return '<div class="grid-3 tiles" style="grid-template-columns:repeat(' + tiles.length + ',1fr)">' +
+      tiles.join("") + "</div>";
   }
 
   _stationView(model, hourly) {
     return '<div class="grid-2">' + this._nowCard(model) + this._clockCard(model) + "</div>" +
       this._hourlyCard(hourly) +
-      '<div class="grid-2 tiles">' +
-      (this._config.indoor_temp
-        ? this._indoorCard(this._config.indoor_name || "Salon", this._config.indoor_temp, this._config.indoor_humid)
-        : '<article class="card"><div class="card-title">Czujnik wewnętrzny</div><div class="empty">Wybierz encję w edytorze karty (pole „Czujnik wewnętrzny”).</div></article>') +
-      (this._config.indoor2_temp
-        ? this._indoorCard(this._config.indoor2_name || "Sypialnia", this._config.indoor2_temp, this._config.indoor2_humid)
-        : "") +
-      "</div>";
+      this._indoorTiles();
   }
 
   _dailyView(daily) {
@@ -761,22 +771,6 @@ class PogodaStacjaCard extends HTMLElement {
   }
 
   _sensorsView(model) {
-    const c = this._config;
-    const cards = [];
-    const add = (title, id, unitFallback, color) => {
-      if (!id) return;
-      const value = this._num(id, NaN);
-      const unit = this._unit(id, unitFallback);
-      const series = this._history[id] || [];
-      cards.push('<article class="card"><div class="card-title">' + esc(title) + "</div>" +
-        '<div class="sensor-val">' + fmt1(value) + '<span class="unit">' + esc(unit) + "</span></div>" +
-        '<div class="sensor-sub">' + (this._trend(id) ? "zmiana 24 h " + this._trend(id) + " " + esc(unit) : "czujnik wewnętrzny") + "</div>" +
-        (c.show_sparkline ? sparkline(series, color) : "") + "</article>");
-    };
-    add((c.indoor_name || "Salon") + " · temperatura", c.indoor_temp, "°C", "#ffffff");
-    add((c.indoor_name || "Salon") + " · wilgotność", c.indoor_humid, "%", "#c8c8c8");
-    add((c.indoor2_name || "Sypialnia") + " · temperatura", c.indoor2_temp, "°C", "#8f8f8f");
-
     const meta = [];
     const push = (label, value) => {
       if (value !== undefined && value !== null && value !== "" && value !== "—") {
@@ -792,7 +786,7 @@ class PogodaStacjaCard extends HTMLElement {
     push("Wschód", model.rise);
     push("Zachód", model.set);
 
-    return '<div class="grid-3">' + cards.join("") + "</div>" +
+    return this._indoorTiles() +
       '<article class="card tiles"><div class="card-title">Stacja zewnętrzna</div>' +
       (meta.length ? '<div class="meta-grid">' + meta.join("") + "</div>" : '<div class="empty">Brak danych.</div>') +
       "</article>";
@@ -824,9 +818,11 @@ const EDITOR_LABELS = {
   indoor_name: "Nazwa pierwszego pokoju",
   indoor_temp: "Temperatura wewnątrz",
   indoor_humid: "Wilgotność wewnątrz",
+  indoor_battery: "Bateria czujnika w pierwszym pokoju",
   indoor2_name: "Nazwa drugiego pokoju",
   indoor2_temp: "Temperatura w drugim pokoju",
   indoor2_humid: "Wilgotność w drugim pokoju",
+  indoor2_battery: "Bateria czujnika w drugim pokoju",
   forecast_hourly: "Sensor prognozy godzinowej",
   forecast_daily: "Sensor prognozy dziennej",
   view: "Widok karty",
@@ -843,7 +839,7 @@ const EDITOR_LABELS = {
 
 const SENSOR_FIELDS = [
   "temp", "humid", "press", "dew_point", "windspeed", "winddir", "uv",
-  "indoor_temp", "indoor_humid", "indoor2_temp", "indoor2_humid",
+  "indoor_temp", "indoor_humid", "indoor_battery", "indoor2_temp", "indoor2_humid", "indoor2_battery",
 ];
 
 const EDITOR_SCHEMA = [
