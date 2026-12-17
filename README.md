@@ -96,6 +96,8 @@ indoor_humid: sensor.wilgotnosc_salon
 indoor2_name: Sypialnia
 indoor2_temp: sensor.temperatura_sypialnia
 indoor2_humid: sensor.wilgotnosc_sypialnia
+indoor_battery: sensor.bateria_czujnik_salon
+indoor2_battery: sensor.bateria_czujnik_sypialnia
 ```
 
 ## Konfiguracja karty
@@ -132,18 +134,20 @@ Czerń i biel, bez akcentów kolorystycznych w typografii:
 | `sun_entity` | string | `sun.sun` | Encja słońca (wschód/zachód). |
 | `indoor_name` | string | `Salon` | Etykieta pierwszego pokoju. |
 | `indoor_temp` / `indoor_humid` | string | — | Czujniki pierwszego pokoju. |
+| `indoor_battery` | string | — | Encja baterii czujnika z pierwszego pokoju (dopisuje „bateria 92 %” pod temperaturą). |
 | `indoor2_name` | string | `Sypialnia` | Etykieta drugiego pokoju. |
 | `indoor2_temp` / `indoor2_humid` | string | — | Czujniki drugiego pokoju. |
+| `indoor2_battery` | string | — | Encja baterii czujnika z drugiego pokoju. |
 | `forecast_hourly` / `forecast_daily` | string | — | Sensory z prognozą w atrybutach — tylko jeśli nie chcesz, żeby karta wołała `weather.get_forecasts`. |
 
 ### Wygląd
 
 | Nazwa | Typ | Domyślnie | Opis |
 |---|---|---|---|
-| `view` | string | `station` | Który widok pokazuje karta: `station` (warunki, zegar, wykres), `daily` (prognoza 5 dni) albo `sensors` (czujniki). Karta nie ma zakładek — widok wybierasz raz w konfiguracji i robisz osobny panel na każdy widok. |
+| `view` | string | `station` | Który widok pokazuje karta: `station` (warunki, zegar, wykres i kafle czujników), `daily` (prognoza 5 dni) albo `sensors` (kafle czujników ze stacją zewnętrzną). Karta nie ma zakładek — widok wybierasz raz w konfiguracji i robisz osobny panel na każdy widok. |
 | `show_seconds` | boolean | `true` | Sekundy na zegarze. |
 | `show_sun` | boolean | `true` | Wschód i zachód słońca pod zegarem. |
-| `show_sparkline` | boolean | `true` | Wykresy 24 h w kartach czujników (wymagają historii w Recorderze). |
+| `show_sparkline` | boolean | `true` | Wykresy 24 h w kaflach czujników, w widoku Stacja i Czujniki (wymagają historii w Recorderze). |
 | `hour_count` | number | `8` | Ile godzin na wykresie godzinowym (3–12). |
 | `day_count` | number | `5` | Ile dni w prognozie dziennej (1–7). |
 | `chart_height` | number | `56` | Wysokość pola wykresu w px. |
