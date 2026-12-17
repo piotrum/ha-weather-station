@@ -163,8 +163,9 @@ przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
 | `clock_size` | number | `148` | Maksymalny rozmiar zegara w px. |
 | `font_size` | number | `14` | Bazowy rozmiar tekstu w px (pozostałe elementy skalują się od niego). |
 
-Domyślne wartości są pod czytanie z 3 m. Zegar jest największym elementem i jest **pogrubiony**,
-temperatura bieżąca drugim, a kafle czujników mają powiększone wartości i opisy. Wykresy
+Domyślne wartości są pod czytanie z 3 m. Zegar jest największym elementem i jest **pogrubiony**
+(przy prawej krawędzi), temperatura bieżąca drugim i również **pogrubiona**, a kafle czujników mają
+powiększone wartości i opisy. Wykresy
 automatycznie dobierają największą czcionkę etykiet temperatur i opadów, jaka mieści się
 w kolumnach: przy 1024 × 600 to **24 px** dla domyślnych 8 godzin / 5 dni (przy 9–12 godzinach
 lub 7 dniach czcionka zmniejsza się stopniowo).
@@ -209,7 +210,7 @@ a z nagłówkiem HA zajmuje ~532 z 562 px dostępnych w podglądzie (zapas ~30 p
 W kiosku ten sam widok zajmuje ~532 z 600 px (zapas ~68 px). „5 dni” ma ~490 px, czyli ~506 px
 z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje ~430 z 442 px użytecznych. Rozmiary są
 ograniczone od góry przez `vh`/`vw`: zegar `min(clock_size, 22 vh, 13,5 vw)`, temperatura
-`min(temp_size, 11,5 vh, 8 vw)`, a odstępy, ikony, wykresy i kafle skalują się przez `--ps-u`
+`min(temp_size, 13,5 vh, 9 vw)`, a odstępy, ikony, wykresy i kafle skalują się przez `--ps-u`
 (`min(1 px, 0,1667 vh)`).
 
 ### Rozdzielczość panelu przez SSH
