@@ -3,8 +3,8 @@
 Grafitowy panel ścienny na ekran **1024 × 600 px** (7″, 169 ppi) w jednej karcie Lovelace:
 warunki bieżące z Twoich czujników, duży zegar z datą, wykres **24 godziny** lub **5 dni**
 z „pigułkami” temperatur, słupkami i ramkami opadów, animowanymi kolorowymi ikonami pogodowymi
-oraz strzałkami i wartościami wiatru. Czujniki pogodowe (wilgotność, ciśnienie, punkt rosy,
-UV, wschód/zachód, kierunek i prędkość wiatru) są widoczne w **obu** widokach prognozy.
+oraz strzałkami i wartościami wiatru. Pełne zestawienie czujników zewnętrznych (wilgotność,
+ciśnienie, punkt rosy, UV, wschód/zachód, kierunek i prędkość wiatru) jest w widoku **Czujniki**.
 
 Kartę konfiguruje się **w edytorze wizualnym** — wybierasz encje z listy w UI, bez ręcznego
 wklejania YAML-a. Prognozę pobiera sama przez akcję `weather.get_forecasts`, więc nie potrzebujesz
@@ -154,19 +154,20 @@ przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
 |---|---|---|---|
 | `view` | string | `station` | Który widok pokazuje karta: `station` („24 godziny” — nagłówek, wykres godzinowy i kafle czujników), `daily` („5 dni” — nagłówek, wykres dzienny i kafle statystyk) albo `sensors` (kafle czujników + stacja zewnętrzna). Działają też aliasy `hourly`/`24h` (dla `station`) i `week` (dla `daily`). Karta nie ma zakładek — widok wybierasz raz w konfiguracji i robisz osobny panel na każdy widok. |
 | `show_seconds` | boolean | `true` | Sekundy na zegarze (ten sam duży krój, lekko przygaszone). |
-| `show_sun` | boolean | `true` | Wschód i zachód słońca w pasku czujników. |
+| `show_sun` | boolean | `true` | Pole zachowane dla zgodności konfiguracji — wschód i zachód słońca pokazuje widok Czujniki. |
 | `show_sparkline` | boolean | `true` | Wykresy 24 h w kaflach czujników (wymagają historii w Recorderze). |
 | `hour_count` | number | `8` | Ile godzin na wykresie 24 h (3–12). |
 | `day_count` | number | `5` | Ile dni w prognozie dziennej (1–7). |
 | `chart_height` | number | `104` | Wysokość pola wykresu w px (skaluje się z wysokością panelu). |
 | `temp_size` | number | `76` | Maksymalny rozmiar temperatury bieżącej w px. |
-| `clock_size` | number | `128` | Maksymalny rozmiar zegara w px. |
+| `clock_size` | number | `148` | Maksymalny rozmiar zegara w px. |
 | `font_size` | number | `14` | Bazowy rozmiar tekstu w px (pozostałe elementy skalują się od niego). |
 
-Domyślne wartości są pod czytanie z 3 m. Zegar jest największym elementem, temperatura bieżąca
-drugim, a pasek czujników trzecim. Wykresy automatycznie dobierają największą czcionkę etykiet
-temperatur i opadów, jaka mieści się w kolumnach: przy 1024 × 600 to **24 px** dla domyślnych
-8 godzin / 5 dni (przy 9–12 godzinach lub 7 dniach czcionka zmniejsza się stopniowo).
+Domyślne wartości są pod czytanie z 3 m. Zegar jest największym elementem i jest **pogrubiony**,
+temperatura bieżąca drugim, a kafle czujników mają powiększone wartości i opisy. Wykresy
+automatycznie dobierają największą czcionkę etykiet temperatur i opadów, jaka mieści się
+w kolumnach: przy 1024 × 600 to **24 px** dla domyślnych 8 godzin / 5 dni (przy 9–12 godzinach
+lub 7 dniach czcionka zmniejsza się stopniowo).
 Jeśli na Twoim panelu jest za dużo lub za mało miejsca, zmień `clock_size`, `temp_size`
 i `chart_height` — reszta układu dostosowuje się sama.
 
@@ -203,11 +204,11 @@ konsekwencje tej gęstości:
 - **Wysokość jest dobrem rzadkim.** Nagłówek HA i pasek boczny zjadają ~38 px wysokości i ~50 px
   szerokości. Kiosk daje karcie pełne 1024 × 600 px.
 
-Przy 1024 × 600 (3 kafle czujników z wykresami 24 h) karta „24 godziny” ma ~524 px wysokości,
-a z nagłówkiem HA zajmuje ~540 z 562 px dostępnych w podglądzie (zapas ~22 px, brak przewijania).
-W kiosku ten sam widok zajmuje ~540 z 600 px (zapas ~60 px). „5 dni” ma ~506 px, czyli ~522 px
-z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje ~433 z 442 px użytecznych. Rozmiary są
-ograniczone od góry przez `vh`/`vw`: zegar `min(clock_size, 19 vh, 11 vw)`, temperatura
+Przy 1024 × 600 (3 kafle czujników z wykresami 24 h) widok „24 godziny” ma ~516 px wysokości,
+a z nagłówkiem HA zajmuje ~532 z 562 px dostępnych w podglądzie (zapas ~30 px, brak przewijania).
+W kiosku ten sam widok zajmuje ~532 z 600 px (zapas ~68 px). „5 dni” ma ~490 px, czyli ~506 px
+z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje ~430 z 442 px użytecznych. Rozmiary są
+ograniczone od góry przez `vh`/`vw`: zegar `min(clock_size, 22 vh, 13,5 vw)`, temperatura
 `min(temp_size, 11,5 vh, 8 vw)`, a odstępy, ikony, wykresy i kafle skalują się przez `--ps-u`
 (`min(1 px, 0,1667 vh)`).
 

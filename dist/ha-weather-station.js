@@ -53,21 +53,6 @@ function weatherIcon(kind) {
     ICON_MARKUP[key] + "</svg>";
 }
 
-const SENSOR_ICONS = {
-  humidity: '<path d="M12 3.2c3.2 4.1 5.4 6.8 5.4 9.6a5.4 5.4 0 0 1-10.8 0c0-2.8 2.2-5.5 5.4-9.6Z"/><path d="M9.4 14.6a2.7 2.7 0 0 0 2.7 2.7"/>',
-  pressure: '<circle cx="12" cy="12" r="8.3"/><path d="M12 12l4-3.2"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><path d="M8.3 16.8h7.4"/>',
-  dew: '<path d="M7.6 4.8a2.2 2.2 0 0 1 4.4 0v7a4.2 4.2 0 1 1-4.4 0Z"/><path d="M9.8 8.2v4.8"/><path d="M17.2 10.6c1.2 1.6 2 2.6 2 3.7a2 2 0 1 1-4 0c0-1.1.8-2.1 2-3.7Z"/>',
-  uv: '<circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>',
-  sunrise: '<path d="M3 18h18M7.5 14.5a4.5 4.5 0 0 1 9 0"/><path d="M12 4v5M9.2 6.9 12 4l2.8 2.9"/>',
-  sunset: '<path d="M3 18h18M7.5 14.5a4.5 4.5 0 0 1 9 0"/><path d="M12 9V4M9.2 6.1 12 9l2.8-2.9"/>',
-  wind: '<path d="M3 9h10a2.5 2.5 0 1 0-2.2-3.7M3 13h15a2.7 2.7 0 1 1-2.4 3.7M3 17h7"/>',
-};
-
-function sensorIcon(name) {
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    (SENSOR_ICONS[name] || "") + "</svg>";
-}
-
 function windArrowSvg(deg) {
   const rotation = Number.isFinite(deg) ? (deg + 180) % 360 : 0;
   return '<svg class="wind-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' +
@@ -135,7 +120,7 @@ const DEFAULTS = {
   day_count: 5,
   chart_height: 104,
   temp_size: 76,
-  clock_size: 128,
+  clock_size: 148,
   font_size: 14,
   sun_entity: "sun.sun",
 };
@@ -158,13 +143,13 @@ const STYLE = `
   --ps-precip: #8fd4ff;
   --ps-grid: rgba(255, 255, 255, .10);
   --ps-temp-size: 76px;
-  --ps-clock-size: 128px;
+  --ps-clock-size: 148px;
   --ps-chart: calc(104 * var(--ps-u));
   --ps-body-font: 14px;
   --ps-font: min(var(--ps-body-font), 2.4vh);
-  --ps-title-size: calc(11.5 * var(--ps-u));
-  --ps-sensor-size: calc(29 * var(--ps-u));
-  --ps-spark: calc(16 * var(--ps-u));
+  --ps-title-size: calc(14 * var(--ps-u));
+  --ps-sensor-size: calc(42 * var(--ps-u));
+  --ps-spark: calc(24 * var(--ps-u));
 }
 * { box-sizing: border-box; }
 .panel {
@@ -180,18 +165,11 @@ const STYLE = `
 .hero { display: flex; flex-direction: column; }
 .hero-main {
   display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
   align-items: start;
   column-gap: calc(10 * var(--ps-u));
 }
 .hero-left { min-width: 0; }
-.view-title {
-  font-size: calc(19 * var(--ps-u));
-  line-height: 1.1;
-  font-weight: 500;
-  color: #f2f2f2;
-  margin: 0 0 calc(1 * var(--ps-u)) calc(2 * var(--ps-u));
-}
 .now-main {
   display: flex;
   align-items: center;
@@ -229,10 +207,10 @@ const STYLE = `
 }
 .hero-right { min-width: 0; padding-top: calc(2 * var(--ps-u)); }
 .clock {
-  font-size: min(var(--ps-clock-size), 19vh, 11vw);
-  font-weight: 300;
+  font-size: min(var(--ps-clock-size), 22vh, 13.5vw);
+  font-weight: 700;
   line-height: .92;
-  letter-spacing: -.035em;
+  letter-spacing: -.04em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: #f4f4f4;
@@ -253,21 +231,6 @@ const STYLE = `
   line-height: 1.15;
   letter-spacing: .01em;
 }
-.sensor-strip {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: start;
-  column-gap: calc(12 * var(--ps-u));
-  margin-top: calc(2 * var(--ps-u));
-  font-size: calc(15 * var(--ps-u));
-  line-height: 1.3;
-  color: #dcdedf;
-}
-.sensor-group { display: flex; flex-direction: column; gap: calc(1 * var(--ps-u)); min-width: 0; white-space: nowrap; }
-.sensor-right { align-items: flex-end; text-align: right; justify-self: end; }
-.sensor-row { display: flex; align-items: center; gap: calc(6 * var(--ps-u)); min-height: calc(19 * var(--ps-u)); }
-.s-icon { display: inline-flex; width: calc(16 * var(--ps-u)); height: calc(16 * var(--ps-u)); color: #cfd1d3; flex: none; }
-.s-icon svg { width: 100%; height: 100%; display: block; }
 .forecast-panel { margin-top: calc(2 * var(--ps-u)); }
 .empty { color: var(--ps-dim); font-size: var(--ps-font); padding: 10px 2px; }
 .fc-chart { --ps-chart-font: min(var(--ps-chart-label, calc(24 * var(--ps-u))), 4.2vh); }
@@ -391,7 +354,7 @@ const STYLE = `
   background: linear-gradient(180deg, var(--ps-card-hi), var(--ps-card));
   border: 1px solid var(--ps-line);
   border-radius: var(--ps-radius);
-  padding: calc(4 * var(--ps-u)) calc(10 * var(--ps-u)) calc(5 * var(--ps-u));
+  padding: calc(9 * var(--ps-u)) calc(12 * var(--ps-u)) calc(9 * var(--ps-u));
   box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
   min-width: 0;
 }
@@ -400,7 +363,7 @@ const STYLE = `
   letter-spacing: .07em;
   text-transform: uppercase;
   color: var(--ps-dim);
-  margin-bottom: calc(1 * var(--ps-u));
+  margin-bottom: calc(2 * var(--ps-u));
   display: flex;
   align-items: center;
   gap: 6px;
@@ -412,16 +375,16 @@ const STYLE = `
 .sensor-val {
   font-size: var(--ps-sensor-size);
   font-weight: 300;
-  line-height: 1.02;
+  line-height: 1.04;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .sensor-val .unit { font-size: .5em; color: var(--ps-muted); margin-left: 3px; }
 .sensor-sub {
-  font-size: calc(11.5 * var(--ps-u));
-  line-height: 1.15;
+  font-size: calc(12.5 * var(--ps-u));
+  line-height: 1.18;
   color: var(--ps-dim);
-  margin-top: 0;
+  margin-top: calc(1 * var(--ps-u));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -501,8 +464,6 @@ const STYLE = `
   .hero-main { grid-template-columns: 1fr; }
   .hero-right { padding-top: 4px; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  .sensor-strip { grid-template-columns: 1fr 1fr; }
-  .sensor-mid { grid-column: 1 / -1; order: 3; flex-direction: row; flex-wrap: wrap; gap: 8px 14px; }
 }
 `;
 
@@ -920,39 +881,12 @@ class PogodaStacjaCard extends HTMLElement {
     this._tickClock();
   }
 
-  _sensorRow(iconName, text) {
-    return '<div class="sensor-row"><span class="s-icon">' + sensorIcon(iconName) + "</span><span>" + esc(text) + "</span></div>";
-  }
-
-  _header(model, title) {
+  _header(model) {
     const icon = conditionIcon(model.condition, this._isNightNow());
-    const left = [];
-    if (Number.isFinite(model.humidity)) left.push(this._sensorRow("humidity", Math.round(model.humidity) + " " + model.humidityUnit));
-    if (Number.isFinite(model.pressure)) left.push(this._sensorRow("pressure", Math.round(model.pressure) + " " + model.pressureUnit));
-    if (Number.isFinite(model.dew)) left.push(this._sensorRow("dew", fmt1(model.dew) + " " + model.tempUnit));
-
-    const mid = [];
-    if (Number.isFinite(model.uv)) mid.push(this._sensorRow("uv", "UV: " + fmtNum(model.uv)));
-    if (this._config.show_sun) {
-      mid.push(this._sensorRow("sunrise", model.rise));
-      mid.push(this._sensorRow("sunset", model.set));
-    }
-
-    const right = [];
-    if (model.windDir || model.windDeg !== null) {
-      const dir = model.windDir || compass(model.windDeg);
-      const arrow = model.windDeg !== null
-        ? '<span class="s-icon wind-arrow">' + windArrowSvg(model.windDeg) + "</span>"
-        : '<span class="s-icon">' + sensorIcon("wind") + "</span>";
-      right.push('<div class="sensor-row">' + arrow + "<span>" + esc(dir) + "</span></div>");
-    }
-    if (Number.isFinite(model.wind)) right.push(this._sensorRow("wind", Math.round(model.wind) + " " + model.windUnit));
-
     const seconds = this._config.show_seconds ? '<span class="sec clock-sec">:--</span>' : "";
     return '<header class="hero">' +
       '<div class="hero-main">' +
       '<div class="hero-left">' +
-      '<div class="view-title">' + esc(title) + "</div>" +
       '<div class="now-main">' +
       '<div class="now-icon">' + weatherIcon(icon) + "</div>" +
       '<div class="now-temp">' + fmt1(model.temp) + '<span class="unit">' + esc(model.tempUnit) + "</span></div>" +
@@ -964,11 +898,6 @@ class PogodaStacjaCard extends HTMLElement {
       '<div class="clock-weekday">&nbsp;</div>' +
       '<div class="clock-date">&nbsp;</div>' +
       "</div>" +
-      "</div>" +
-      '<div class="sensor-strip">' +
-      '<div class="sensor-group sensor-left">' + left.join("") + "</div>" +
-      '<div class="sensor-group sensor-mid">' + mid.join("") + "</div>" +
-      '<div class="sensor-group sensor-right">' + right.join("") + "</div>" +
       "</div>" +
       "</header>";
   }
@@ -1176,7 +1105,7 @@ class PogodaStacjaCard extends HTMLElement {
   }
 
   _stationView(model, hourly) {
-    return this._header(model, "24 godziny") +
+    return this._header(model) +
       this._hourlyCard(hourly, model.windUnit) +
       this._indoorTiles();
   }
@@ -1197,12 +1126,11 @@ class PogodaStacjaCard extends HTMLElement {
   }
 
   _dailyView(model, daily) {
-    const title = daily.length ? (daily.length === 1 ? "1 dzień" : daily.length + " dni") : "5 dni";
     if (!daily.length) {
-      return this._header(model, title) +
+      return this._header(model) +
         '<section class="forecast-panel"><div class="empty">Brak danych prognozy dziennej dla tej encji pogody.</div></section>';
     }
-    return this._header(model, title) +
+    return this._header(model) +
       this._dailyCard(daily, model.windUnit) +
       this._dailyStats(daily);
   }
