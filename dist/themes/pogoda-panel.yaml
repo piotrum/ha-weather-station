@@ -6,9 +6,9 @@
 #  w CSS 96 ppi, dlatego typografia jest wieksza niz domyslna
 #  Home Assistanta, a jednoczesnie mniejsza niz na tablecie.
 #
-#  Wartosci sa zsynchronizowane z presetem "panel7" w
-#  preview/index.html, ktory przy 1024 x 600 zajmuje ~476 z 560 px
-#  (z naglowkiem HA) i z 598 px (kiosk) - bez przewijania.
+#  Motyw jest opcjonalny - karta "custom:pogoda-stacja" nie
+#  zalezy od motywu i sama ustawia palete (grafit #181818,
+#  wykresy #ff9d2e / #5489bb, opady #8fd4ff).
 #
 #  Instalacja przez HACS (zalecana):
 #    1. Zainstaluj to repo jako Dashboard - plik trafi do
@@ -37,7 +37,7 @@ pogoda-panel:
   mdc-icon-size: "17px"
   state-icon-size: "17px"
   header-height: "38px"
-  ha-font-family-body: "Roboto, 'Segoe UI', system-ui, sans-serif"
+  ha-font-family-body: "Inter, 'Segoe UI', system-ui, sans-serif"
   ha-font-size-xs: "10px"
   ha-font-size-s: "11.5px"
   ha-font-size-m: "12.5px"
@@ -46,21 +46,21 @@ pogoda-panel:
   ha-font-size-2xl: "20px"
   ha-font-size-3xl: "24px"
 
-  # --- kolory zgodne z podgladem: czern i biel ------------
-  #  Tlo czarne, tekst bialy; kolor zostaje tylko w ikonach
-  #  pogodowych (slonce #ffc94d, opady #4fa3ff).
+  # --- kolory zgodne z karta i podgladem -------------------
+  #  Grafitowe tlo, jasny tekst; akcenty tylko na wykresach
+  #  i w animowanych ikonach pogodowych.
   primary-color: "#ffffff"
-  accent-color: "#ffffff"
+  accent-color: "#ff9d2e"
   primary-background-color: "#000000"
-  secondary-background-color: "#0b0b0b"
-  card-background-color: "#0b0b0b"
-  ha-card-background: "#0b0b0b"
-  primary-text-color: "#ffffff"
-  secondary-text-color: "#ced3d8"
-  disabled-text-color: "#9aa1a8"
+  secondary-background-color: "#0f0f0f"
+  card-background-color: "#181818"
+  ha-card-background: "#181818"
+  primary-text-color: "#f5f5f5"
+  secondary-text-color: "#c7c9cb"
+  disabled-text-color: "#9da0a3"
   divider-color: "rgba(255, 255, 255, 0.12)"
-  ha-card-box-shadow: "0 8px 22px rgba(0, 0, 0, 0.6)"
-  mdc-theme-surface: "#0b0b0b"
+  ha-card-box-shadow: "0 8px 22px rgba(0, 0, 0, 0.55)"
+  mdc-theme-surface: "#181818"
   sidebar-background-color: "#000000"
   app-header-background-color: "#0a0a0a"
   app-header-text-color: "#ffffff"
