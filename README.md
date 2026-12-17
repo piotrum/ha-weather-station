@@ -165,7 +165,7 @@ przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
 
 Domyślne wartości są pod czytanie z 3 m. Zegar jest największym elementem i jest **pogrubiony**
 (przy prawej krawędzi), temperatura bieżąca drugim i również **pogrubiona** (wycentrowana w lewym
-obszarze nagłówka), a kafle czujników mają powiększone wartości i opisy. Wykresy
+obszarze nagłówka), pomiędzy nimi data, a kafle czujników mają powiększone wartości i opisy. Wykresy
 automatycznie dobierają największą czcionkę etykiet temperatur i opadów, jaka mieści się
 w kolumnach: przy 1024 × 600 to **24 px** dla domyślnych 8 godzin / 5 dni (przy 9–12 godzinach
 lub 7 dniach czcionka zmniejsza się stopniowo).
@@ -205,11 +205,11 @@ konsekwencje tej gęstości:
 - **Wysokość jest dobrem rzadkim.** Nagłówek HA i pasek boczny zjadają ~38 px wysokości i ~50 px
   szerokości. Kiosk daje karcie pełne 1024 × 600 px.
 
-Przy 1024 × 600 (3 kafle czujników z wykresami 24 h) widok „24 godziny” ma ~516 px wysokości,
-a z nagłówkiem HA zajmuje ~532 z 562 px dostępnych w podglądzie (zapas ~30 px, brak przewijania).
-W kiosku ten sam widok zajmuje ~532 z 600 px (zapas ~68 px). „5 dni” ma ~490 px, czyli ~506 px
-z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje ~430 z 442 px użytecznych. Rozmiary są
-ograniczone od góry przez `vh`/`vw`: zegar `min(clock_size, 22 vh, 13,5 vw)`, temperatura
+Przy 1024 × 600 (3 kafle czujników z wykresami 24 h) widok „24 godziny” ma ~462 px wysokości,
+a z nagłówkiem HA zajmuje ~478 z 562 px dostępnych w podglądzie (zapas ~84 px, brak przewijania).
+W kiosku ten sam widok zajmuje ~478 z 600 px (zapas ~122 px). „5 dni” ma ~436 px, czyli ~452 px
+z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje ~377 z 442 px użytecznych. Rozmiary są
+ograniczone od góry przez `vh`/`vw`: zegar `min(clock_size, 21,5 vh, 13,5 vw)`, temperatura
 `min(temp_size, 13,5 vh, 9 vw)`, a odstępy, ikony, wykresy i kafle skalują się przez `--ps-u`
 (`min(1 px, 0,1667 vh)`).
 

@@ -164,14 +164,13 @@ const STYLE = `
 }
 .hero { display: flex; flex-direction: column; }
 .hero-main {
-  display: grid;
-  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
-  align-items: start;
-  column-gap: calc(10 * var(--ps-u));
+  display: flex;
+  align-items: center;
+  column-gap: calc(18 * var(--ps-u));
 }
 .hero-left {
   min-width: 0;
-  align-self: stretch;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -212,9 +211,10 @@ const STYLE = `
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hero-right { min-width: 0; padding-top: calc(2 * var(--ps-u)); text-align: right; }
+.hero-date { flex: 0 0 auto; text-align: center; }
+.hero-right { flex: 0 0 auto; min-width: 0; text-align: right; }
 .clock {
-  font-size: min(var(--ps-clock-size), 22vh, 13.5vw);
+  font-size: min(var(--ps-clock-size), 21.5vh, 13.5vw);
   font-weight: 700;
   line-height: .92;
   letter-spacing: -.04em;
@@ -224,9 +224,8 @@ const STYLE = `
 }
 .clock .sec { font-size: .84em; color: #d6d6d6; }
 .clock-weekday {
-  margin-top: calc(5 * var(--ps-u));
   color: #bdbfc1;
-  font-size: calc(20 * var(--ps-u));
+  font-size: calc(18 * var(--ps-u));
   line-height: 1.05;
   text-transform: uppercase;
   letter-spacing: .03em;
@@ -234,7 +233,7 @@ const STYLE = `
 }
 .clock-date {
   color: #bdbfc1;
-  font-size: calc(20 * var(--ps-u));
+  font-size: calc(18 * var(--ps-u));
   line-height: 1.15;
   letter-spacing: .01em;
 }
@@ -467,9 +466,12 @@ const STYLE = `
 @media (prefers-reduced-motion: reduce) {
   .wi * { animation: none !important; }
 }
+@media (max-width: 900px) {
+  .clock { font-size: min(var(--ps-clock-size), 22vh, 11.7vw); }
+}
 @media (max-width: 720px) {
-  .hero-main { grid-template-columns: 1fr; }
-  .hero-right { padding-top: 4px; }
+  .hero-main { flex-wrap: wrap; justify-content: center; row-gap: 8px; }
+  .hero-left, .hero-date, .hero-right { flex: 1 1 100%; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
 `;
@@ -900,10 +902,12 @@ class PogodaStacjaCard extends HTMLElement {
       "</div>" +
       '<div class="now-cond">' + esc(conditionLabel(model.condition)) + "</div>" +
       "</div>" +
-      '<div class="hero-right">' +
-      '<div class="clock"><span class="clock-time">--:--</span>' + seconds + "</div>" +
+      '<div class="hero-date">' +
       '<div class="clock-weekday">&nbsp;</div>' +
       '<div class="clock-date">&nbsp;</div>' +
+      "</div>" +
+      '<div class="hero-right">' +
+      '<div class="clock"><span class="clock-time">--:--</span>' + seconds + "</div>" +
       "</div>" +
       "</div>" +
       "</header>";
