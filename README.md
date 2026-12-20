@@ -1,7 +1,7 @@
 # Stacja pogodowa — karta Home Assistant na panel 7″
 
 Grafitowy panel ścienny na ekran **1024 × 600 px** (7″, 169 ppi) w jednej karcie Lovelace:
-warunki bieżące z Twoich czujników, duży zegar z datą, wykres **24 godziny** lub **5 dni**
+warunki bieżące z Twoich czujników, duży zegar z datą, wykres **24 godziny** lub **7 dni**
 z „pigułkami” temperatur, słupkami i ramkami opadów, animowanymi kolorowymi ikonami pogodowymi
 oraz strzałkami i wartościami wiatru. Pod nagłówkiem jest pasek kolorowych ikon i wartości:
 wiatru, wilgotności, ciśnienia, wschodu i zachodu słońca oraz jakości powietrza AQI z IQAir
@@ -26,9 +26,9 @@ i rozmiary czcionek.
 
 ![Widok 24 godziny w trybie kiosk](docs/preview/panel7-kiosk-stacja.png)
 
-**5 dni:**
+**7 dni:**
 
-![Widok 5 dni](docs/preview/panel7-5-dni.png)
+![Widok 7 dni](docs/preview/panel7-7-dni.png)
 
 **Czujniki:**
 
@@ -57,7 +57,7 @@ Katalog `dist/` to **dokładnie to, co instaluje HACS**.
 
 HACS wymaga od repozytorium **opisu** i **topics**:
 
-- opis: `Karta Home Assistant na panel 7" 1024×600 (169 ppi): warunki, zegar, wykres 24 h / 5 dni, animowane ikony i czujniki wewnętrzne.`
+- opis: `Karta Home Assistant na panel 7" 1024×600 (169 ppi): warunki, zegar, wykres 24 h / 7 dni, animowane ikony i czujniki wewnętrzne.`
 - topics: `home-assistant`, `hacs`, `lovelace`, `dashboard`, `theme`, `weather`
 
 ### 1. Dodaj repozytorium
@@ -83,7 +83,7 @@ karta pojawiła się na liście kart. Nie trzeba restartować Home Assistanta.
 ### 3. Dodaj kartę
 
 Dashboard → **Dodaj kartę** → wyszukaj **Stacja pogodowa (panel 7")** → wybierz encję pogody
-i widok (`24 godziny`, `5 dni`, `Czujniki`) w edytorze → **Zapisz**.
+i widok (`24 godziny`, `7 dni`, `Czujniki`) w edytorze → **Zapisz**.
 
 Karta nie ma paska zakładek — jeden panel HA pokazuje jeden widok. Dla trzech widoków zrób trzy
 zakładki dashboardu, każda z własną kartą i innym `view`.
@@ -157,12 +157,12 @@ przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
 
 | Nazwa | Typ | Domyślnie | Opis |
 |---|---|---|---|
-| `view` | string | `station` | Który widok pokazuje karta: `station` („24 godziny” — nagłówek, wykres godzinowy i kafle czujników), `daily` („5 dni” — nagłówek, wykres dzienny i kafle statystyk) albo `sensors` (kafle czujników + stacja zewnętrzna). Działają też aliasy `hourly`/`24h` (dla `station`) i `week` (dla `daily`). Karta nie ma zakładek — widok wybierasz raz w konfiguracji i robisz osobny panel na każdy widok. |
+| `view` | string | `station` | Który widok pokazuje karta: `station` („24 godziny” — nagłówek, wykres godzinowy i kafle czujników), `daily` („7 dni” — nagłówek, wykres dzienny i kafle statystyk) albo `sensors` (kafle czujników + stacja zewnętrzna). Działają też aliasy `hourly`/`24h` (dla `station`) i `week` (dla `daily`). Karta nie ma zakładek — widok wybierasz raz w konfiguracji i robisz osobny panel na każdy widok. |
 | `show_seconds` | boolean | `true` | Sekundy na zegarze (ten sam duży krój, lekko przygaszone). |
 | `show_sun` | boolean | `true` | Wschód i zachód słońca na pasku czujników. |
 | `show_sparkline` | boolean | `true` | Wykresy 24 h w kaflach czujników (wymagają historii w Recorderze). |
 | `hour_count` | number | `8` | Ile godzin na wykresie 24 h (3–12). |
-| `day_count` | number | `5` | Ile dni w prognozie dziennej (1–7). |
+| `day_count` | number | `7` | Ile dni w prognozie dziennej (1–7). |
 | `chart_height` | number | `104` | Wysokość pola wykresu w px (skaluje się z wysokością panelu). |
 | `temp_size` | number | `76` | Maksymalny rozmiar temperatury bieżącej w px. |
 | `clock_size` | number | `148` | Maksymalny rozmiar zegara w px. |
@@ -173,8 +173,8 @@ Domyślne wartości są pod czytanie z 3 m. Zegar jest największym elementem i 
 obszarze nagłówka), pomiędzy nimi data, a kafle czujników mają powiększone wartości i opisy.
 Pasek czujników ma 6 kafelków w jednym rzędzie (wysokość 52 px, ikony 29 px, wartości 22 px).
 Wykresy automatycznie dobierają największą czcionkę etykiet temperatur i opadów, jaka mieści się
-w kolumnach: przy 1024 × 600 to **24 px** dla domyślnych 8 godzin / 5 dni (przy 9–12 godzinach
-lub 7 dniach czcionka zmniejsza się stopniowo).
+w kolumnach: przy 1024 × 600 to **24 px** przy 8 godzinach lub 5 dniach oraz **20 px**
+przy 7 dniach (przy 9–12 godzinach czcionka zmniejsza się stopniowo).
 Jeśli na Twoim panelu jest za dużo lub za mało miejsca, zmień `clock_size`, `temp_size`
 i `chart_height` — reszta układu dostosowuje się sama.
 
@@ -214,7 +214,7 @@ konsekwencje tej gęstości:
 Przy 1024 × 600 (3 kafle czujników z wykresami 24 h i paskiem czujników) widok „24 godziny”
 ma ~517 px wysokości, a z nagłówkiem HA zajmuje ~533 z 562 px dostępnych w podglądzie
 (zapas ~29 px, brak przewijania). W kiosku ten sam widok zajmuje ~533 z 600 px (zapas ~67 px).
-„5 dni” ma ~491 px, czyli ~507 px z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje
+„7 dni” ma ~491 px, czyli ~507 px z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje
 ~420 z 442 px użytecznych. Rozmiary są ograniczone od góry przez `vh`/`vw`: zegar
 `min(clock_size, 20,5 vh, 13,5 vw)` (na węższych ekranach `11 vw`), temperatura
 `min(temp_size, 13,5 vh, 9 vw)`, a odstępy, ikony, wykresy i kafle skalują się przez `--ps-u`
@@ -261,7 +261,7 @@ Jeśli po włączeniu kiosku karta jest za niska lub za wysoka, dostrój `chart_
 w ramce `iframe` o dokładnej rozdzielczości panelu (dzięki temu `vh` i skala działają 1:1 jak
 w Home Assistant). Nie łączy się z HA — dane pogody, prognoza i historia są symulowane.
 Nad ramką są przyciski **800×480 / 1024×600 · 7″ / 1280×800**, przełącznik widoków
-**24 godziny / 5 dni / Czujniki**, **Kiosk** i miernik mieszczenia się w wysokości.
+**24 godziny / 7 dni / Czujniki**, **Kiosk** i miernik mieszczenia się w wysokości.
 
 Samą ramkę można też otworzyć bezpośrednio, np.
 `preview/frame.html?view=station&kiosk=1` albo `preview/frame.html?view=daily&kiosk=0`.

@@ -138,7 +138,7 @@ const DEFAULTS = {
   show_sparkline: true,
   show_sun: true,
   hour_count: 8,
-  day_count: 5,
+  day_count: 7,
   chart_height: 104,
   temp_size: 76,
   clock_size: 148,
@@ -1397,7 +1397,7 @@ const EDITOR_SCHEMA = [
 
 const VIEW_OPTIONS = [
   { value: "station", label: "24 godziny (wykres godzinowy)" },
-  { value: "daily", label: "5 dni (prognoza dzienna)" },
+  { value: "daily", label: "7 dni (prognoza dzienna)" },
   { value: "sensors", label: "Czujniki" },
 ];
 
@@ -1495,7 +1495,7 @@ if (typeof customElements !== "undefined") {
     window.customCards.push({
       type: CARD_TAG,
       name: "Stacja pogodowa (panel 7\")",
-      description: "Dashboard stacji pogodowej 1024×600: warunki, zegar, wykres 24 h / 5 dni, animowane ikony i czujniki wewnętrzne.",
+      description: "Dashboard stacji pogodowej 1024×600: warunki, zegar, wykres 24 h / 7 dni, animowane ikony i czujniki wewnętrzne.",
       preview: false,
       documentationURL: "https://github.com/piotrum/ha-weather-station",
     });
