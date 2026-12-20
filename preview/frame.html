@@ -167,10 +167,10 @@
       last_changed: new Date(now.getTime() - 3 * 3600000).toISOString(),
       attributes: {
         temperature: 0.7,
-        humidity: 96,
-        pressure: 1018,
+        humidity: 92,
+        pressure: 1004.1,
         dew_point: 0.1,
-        wind_speed: 12,
+        wind_speed: 16,
         wind_bearing: 202.5,
         uv_index: 0,
         temperature_unit: "°C",
@@ -184,6 +184,11 @@
       state: now >= new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, 40) &&
         now < set ? "above_horizon" : "below_horizon",
       attributes: { next_rising: rise.toISOString(), next_setting: set.toISOString() },
+    },
+    "sensor.iqair_air_quality_index": {
+      entity_id: "sensor.iqair_air_quality_index",
+      state: "62",
+      attributes: { friendly_name: "IQAir Air Quality Index", device_class: "aqi" },
     },
     "sensor.temp_salon": { entity_id: "sensor.temp_salon", state: "21.4", attributes: { unit_of_measurement: "°C" } },
     "sensor.hum_salon": { entity_id: "sensor.hum_salon", state: "48", attributes: { unit_of_measurement: "%" } },

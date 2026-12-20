@@ -53,6 +53,27 @@ function weatherIcon(kind) {
     ICON_MARKUP[key] + "</svg>";
 }
 
+const STRIP_ICON_PATHS = {
+  wind: '<path d="M3.4 7.8h8.3a2.3 2.3 0 1 0-2.1-3.3" stroke="#8fd4ff"/><path d="M3.4 12h13.3a2.4 2.4 0 1 1-2.2 3.4" stroke="#d4f0ff"/><path d="M3.4 16h6.4a1.9 1.9 0 1 1-1.7 2.7" stroke="#62bcff"/>',
+  humidity: '<path d="M10.2 2.8c3.1 4.1 5.1 6.6 5.1 9.2a5.1 5.1 0 0 1-10.2 0c0-2.6 2-5.1 5.1-9.2Z" fill="#4fb3ff"/><path d="M7.8 12.7a2.9 2.9 0 0 0 2.4 3" stroke="#d6f0ff"/><circle cx="18.1" cy="6.4" r="2.1" fill="#8fd4ff"/>',
+  pressure: '<circle cx="12" cy="12" r="8.2" stroke="#8fd4ff"/><path d="M7.1 15.8h9.8" stroke="#5db6ff"/><path d="M12 12l3.8-3.3" stroke="#ff9d2e" stroke-width="2.4"/><circle cx="12" cy="12" r="1.5" fill="#ffd166" stroke="none"/>',
+  sunrise: '<path d="M3 18.2h18" stroke="#5db8ff"/><path d="M6.9 18.2a5.1 5.1 0 0 1 10.2 0" fill="#ffc247" stroke="#ffd166"/><path d="M12 4.2V8.8M9.3 6.7 12 4l2.7 2.7" stroke="#ffb020" stroke-width="2.2"/><path d="M5.5 13.2l1.5 1.1M18.5 13.2l-1.5 1.1" stroke="#ffd166"/>',
+  sunset: '<path d="M3 18.2h18" stroke="#6f8cff"/><path d="M6.9 18.2a5.1 5.1 0 0 1 10.2 0" fill="#ff9d5c" stroke="#ffb26b"/><path d="M12 10V5.4M9.3 7.9 12 10.6l2.7-2.7" stroke="#ff7a59" stroke-width="2.2"/><path d="M5.5 13.2l1.5 1.1M18.5 13.2l-1.5 1.1" stroke="#ffb26b"/>',
+  air: '<path d="M19.2 4.8c-7.3.2-12.4 3.8-12.4 9.1 0 3 2.3 5.3 5.2 5.3 4.6 0 7.4-5.6 7.2-14.4Z" fill="currentColor" fill-opacity=".22" stroke="currentColor"/><path d="M5.3 20.4c2.8-4.6 6.5-7.6 11.4-9.7M10.4 15.6l.2-3.4M13.4 13.1l.1-3.1" stroke="currentColor"/>',
+};
+
+function stripIcon(name) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    (STRIP_ICON_PATHS[name] || "") + "</svg>";
+}
+
+function aqiInfo(value) {
+  if (!Number.isFinite(value)) return { cls: "aq-none", label: "brak danych" };
+  if (value <= 50) return { cls: "aq-good", label: "dobra" };
+  if (value <= 100) return { cls: "aq-moderate", label: "umiarkowana" };
+  return { cls: "aq-bad", label: "zła" };
+}
+
 function windArrowSvg(deg) {
   const rotation = Number.isFinite(deg) ? (deg + 180) % 360 : 0;
   return '<svg class="wind-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' +
@@ -122,6 +143,7 @@ const DEFAULTS = {
   temp_size: 76,
   clock_size: 148,
   font_size: 14,
+  air_quality: "",
   sun_entity: "sun.sun",
 };
 
@@ -214,7 +236,7 @@ const STYLE = `
 .hero-date { flex: 0 0 auto; text-align: center; }
 .hero-right { flex: 0 0 auto; min-width: 0; text-align: right; }
 .clock {
-  font-size: min(var(--ps-clock-size), 21.5vh, 13.5vw);
+  font-size: min(var(--ps-clock-size), 20.5vh, 13.5vw);
   font-weight: 700;
   line-height: .92;
   letter-spacing: -.04em;
@@ -225,7 +247,7 @@ const STYLE = `
 .clock .sec { font-size: .84em; color: #d6d6d6; }
 .clock-weekday {
   color: #bdbfc1;
-  font-size: calc(18 * var(--ps-u));
+  font-size: calc(16 * var(--ps-u));
   line-height: 1.05;
   text-transform: uppercase;
   letter-spacing: .03em;
@@ -233,10 +255,69 @@ const STYLE = `
 }
 .clock-date {
   color: #bdbfc1;
-  font-size: calc(18 * var(--ps-u));
+  font-size: calc(16 * var(--ps-u));
   line-height: 1.15;
   letter-spacing: .01em;
 }
+.sensor-bar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(8 * var(--ps-u));
+  margin-top: calc(8 * var(--ps-u));
+}
+.sensor-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(9 * var(--ps-u));
+  min-width: 0;
+  height: calc(52 * var(--ps-u));
+  padding: 0 calc(8 * var(--ps-u));
+  background: #1f1f1f;
+  border: 1px solid #2c2c2c;
+  border-radius: calc(5 * var(--ps-u));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+  overflow: hidden;
+}
+.strip-icon {
+  display: block;
+  flex: none;
+  width: calc(29 * var(--ps-u));
+  height: calc(29 * var(--ps-u));
+  color: #8fd4ff;
+}
+.strip-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.strip-val {
+  color: #f2f3f4;
+  font-size: calc(22 * var(--ps-u));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.strip-unit {
+  margin-left: .24em;
+  color: var(--ps-muted);
+  font-size: .62em;
+  font-weight: 400;
+  letter-spacing: .01em;
+}
+.sensor-chip.aq-good,
+.sensor-chip.aq-moderate,
+.sensor-chip.aq-bad {
+  border-color: var(--aq-border);
+  background: linear-gradient(180deg, var(--aq-soft), rgba(24, 24, 24, .08));
+}
+.sensor-chip.aq-good { --aq: #4fd67a; --aq-border: rgba(79, 214, 122, .55); --aq-soft: rgba(79, 214, 122, .17); }
+.sensor-chip.aq-moderate { --aq: #ffd23f; --aq-border: rgba(255, 210, 63, .55); --aq-soft: rgba(255, 210, 63, .16); }
+.sensor-chip.aq-bad { --aq: #ff5d5d; --aq-border: rgba(255, 93, 93, .6); --aq-soft: rgba(255, 93, 93, .17); }
+.sensor-chip.aq-good .strip-icon, .sensor-chip.aq-good .strip-val,
+.sensor-chip.aq-moderate .strip-icon, .sensor-chip.aq-moderate .strip-val,
+.sensor-chip.aq-bad .strip-icon, .sensor-chip.aq-bad .strip-val { color: var(--aq); }
+.sensor-chip.aq-good .strip-unit, .sensor-chip.aq-moderate .strip-unit,
+.sensor-chip.aq-bad .strip-unit { color: var(--aq); opacity: .8; }
+.sensor-chip.aq-none .strip-icon { color: #7f93a6; }
+.sensor-chip.aq-none .strip-val { color: var(--ps-dim); }
 .forecast-panel { margin-top: calc(2 * var(--ps-u)); }
 .empty { color: var(--ps-dim); font-size: var(--ps-font); padding: 10px 2px; }
 .fc-chart { --ps-chart-font: min(var(--ps-chart-label, calc(24 * var(--ps-u))), 4.2vh); }
@@ -467,11 +548,12 @@ const STYLE = `
   .wi * { animation: none !important; }
 }
 @media (max-width: 900px) {
-  .clock { font-size: min(var(--ps-clock-size), 22vh, 11.7vw); }
+  .clock { font-size: min(var(--ps-clock-size), 22vh, 11vw); }
 }
 @media (max-width: 720px) {
   .hero-main { flex-wrap: wrap; justify-content: center; row-gap: 8px; }
   .hero-left, .hero-date, .hero-right { flex: 1 1 100%; }
+  .sensor-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
 `;
@@ -637,15 +719,61 @@ class PogodaStacjaCard extends HTMLElement {
     this.style.setProperty("--ps-body-font", Number(c.font_size) + "px");
   }
 
-  _watched() {
+  _autoAirQualityId(states) {
+    const list = states || {};
+    const candidates = Object.keys(list).filter((id) => {
+      if (!/^(sensor|air_quality)\./.test(id)) return false;
+      const st = list[id];
+      const attrs = (st && st.attributes) || {};
+      if (attrs.device_class === "aqi") return true;
+      return /(air_quality_index|(^|_)aqi($|_))/i.test(id);
+    });
+    if (!candidates.length) return null;
+    const score = (id) => {
+      const st = list[id] || {};
+      const attrs = st.attributes || {};
+      return (attrs.device_class === "aqi" ? 4 : 0) +
+        (/iqair|airvisual/i.test(id) || /iqair|airvisual/i.test(String(attrs.friendly_name || "")) ? 2 : 0) +
+        (/air_quality_index|aqi/i.test(id) ? 1 : 0);
+    };
+    candidates.sort((a, b) => score(b) - score(a));
+    return candidates[0];
+  }
+
+  _airQualityValue() {
+    const states = (this._hass && this._hass.states) || {};
+    const read = (id) => {
+      const st = id ? states[id] : null;
+      if (!st) return null;
+      const value = parseFloat(st.state);
+      return Number.isFinite(value) ? value : null;
+    };
+    const configured = this._config && this._config.air_quality;
+    if (configured) {
+      const value = read(configured);
+      if (value !== null) return value;
+    }
+    return read(this._autoAirQualityId(states));
+  }
+
+  _watched(states) {
     const c = this._config || {};
-    return [c.entity, c.temp, c.humid, c.press, c.dew_point, c.windspeed, c.winddir, c.uv,
-      c.indoor_temp, c.indoor_humid, c.indoor_battery, c.indoor2_temp, c.indoor2_humid, c.indoor2_battery,
-      c.sun_entity].filter(Boolean);
+    const list = [c.entity, c.temp, c.humid, c.press, c.dew_point, c.windspeed, c.winddir, c.uv,
+      c.air_quality, c.indoor_temp, c.indoor_humid, c.indoor_battery,
+      c.indoor2_temp, c.indoor2_humid, c.indoor2_battery, c.sun_entity];
+    const auto = this._autoAirQualityId(states || (this._hass && this._hass.states) || {});
+    if (auto) list.push(auto);
+    return list.filter(Boolean);
   }
 
   _changed(a, b) {
-    return this._watched().some((id) => a.states[id] !== b.states[id]);
+    const aStates = (a && a.states) || {};
+    const bStates = (b && b.states) || {};
+    const ids = new Set(this._watched(aStates).concat(this._watched(bStates)));
+    for (const id of ids) {
+      if (aStates[id] !== bStates[id]) return true;
+    }
+    return false;
   }
 
   _state(id) {
@@ -742,6 +870,7 @@ class PogodaStacjaCard extends HTMLElement {
       high: today && Number.isFinite(today.temperature) ? today.temperature : NaN,
       rise: sun.rise,
       set: sun.set,
+      airQuality: this._airQualityValue(),
     };
   }
 
@@ -910,7 +1039,41 @@ class PogodaStacjaCard extends HTMLElement {
       '<div class="clock"><span class="clock-time">--:--</span>' + seconds + "</div>" +
       "</div>" +
       "</div>" +
+      this._sensorBar(model) +
       "</header>";
+  }
+
+  _sensorBar(model) {
+    const wind = Number.isFinite(model.wind) ? fmtNum(model.wind) : "—";
+    const humidity = Number.isFinite(model.humidity) ? String(Math.round(model.humidity)) : "—";
+    const pressure = Number.isFinite(model.pressure) ? fmtNum(model.pressure) : "—";
+    const windUnit = model.windUnit || "km/h";
+    const level = aqiInfo(model.airQuality);
+    const unit = (value, suffix) => esc(value) + '<span class="strip-unit">' + esc(suffix) + "</span>";
+    const chip = (cls, icon, valueMarkup, title) =>
+      '<div class="sensor-chip' + (cls ? " " + cls : "") + '" title="' + esc(title) + '">' +
+      '<span class="strip-icon">' + stripIcon(icon) + "</span>" +
+      '<span class="strip-val">' + valueMarkup + "</span></div>";
+    const chips = [
+      chip("", "wind",
+        Number.isFinite(model.wind) ? unit(wind, windUnit) : "—",
+        "Wiatr: " + (Number.isFinite(model.wind) ? wind + " " + windUnit + (model.windDir ? " " + model.windDir : "") : "brak danych")),
+      chip("", "humidity",
+        Number.isFinite(model.humidity) ? unit(humidity, "%") : "—",
+        "Wilgotność: " + (Number.isFinite(model.humidity) ? humidity + " %" : "brak danych")),
+      chip("", "pressure", esc(pressure),
+        "Ciśnienie: " + (Number.isFinite(model.pressure) ? pressure + " " + (model.pressureUnit || "hPa") : "brak danych")),
+    ];
+    if (this._config.show_sun) {
+      chips.push(chip("", "sunrise", esc(model.rise || "—"), "Wschód słońca: " + (model.rise || "—")));
+      chips.push(chip("", "sunset", esc(model.set || "—"), "Zachód słońca: " + (model.set || "—")));
+    }
+    const aqiText = Number.isFinite(model.airQuality) ? String(Math.round(model.airQuality)) : "—";
+    const aqiValue = Number.isFinite(model.airQuality) ? unit(aqiText, "AQI") : "— " + '<span class="strip-unit">AQI</span>';
+    chips.push(chip(level.cls, "air", aqiValue,
+      "Jakość powietrza: " + level.label + (Number.isFinite(model.airQuality) ? " (AQI " + aqiText + ")" : "")));
+    return '<div class="sensor-bar" style="grid-template-columns:repeat(' + chips.length + ',minmax(0,1fr))">' +
+      chips.join("") + "</div>";
   }
 
   _chartVars(count, labelBase) {
@@ -1159,6 +1322,7 @@ class PogodaStacjaCard extends HTMLElement {
     push("Punkt rosy", Number.isFinite(model.dew) ? fmt1(model.dew) + " " + model.tempUnit : null);
     push("Wiatr", Number.isFinite(model.wind) ? Math.round(model.wind) + " " + model.windUnit + (model.windDir ? " " + model.windDir : "") : null);
     push("Indeks UV", Number.isFinite(model.uv) ? String(Math.round(model.uv)) : null);
+    push("Jakość powietrza", Number.isFinite(model.airQuality) ? Math.round(model.airQuality) + " AQI" : null);
     push("Wschód", model.rise);
     push("Zachód", model.set);
 
@@ -1192,6 +1356,7 @@ const EDITOR_LABELS = {
   windspeed: "Prędkość wiatru",
   winddir: "Kierunek wiatru",
   uv: "Indeks UV",
+  air_quality: "Jakość powietrza (AQI, np. IQAir)",
   sun_entity: "Encja słońca",
   indoor_name: "Nazwa pierwszego pokoju",
   indoor_temp: "Temperatura wewnątrz",
@@ -1216,7 +1381,7 @@ const EDITOR_LABELS = {
 };
 
 const SENSOR_FIELDS = [
-  "temp", "humid", "press", "dew_point", "windspeed", "winddir", "uv",
+  "temp", "humid", "press", "dew_point", "windspeed", "winddir", "uv", "air_quality",
   "indoor_temp", "indoor_humid", "indoor_battery", "indoor2_temp", "indoor2_humid", "indoor2_battery",
 ];
 

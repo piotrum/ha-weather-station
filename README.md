@@ -3,8 +3,10 @@
 Grafitowy panel ścienny na ekran **1024 × 600 px** (7″, 169 ppi) w jednej karcie Lovelace:
 warunki bieżące z Twoich czujników, duży zegar z datą, wykres **24 godziny** lub **5 dni**
 z „pigułkami” temperatur, słupkami i ramkami opadów, animowanymi kolorowymi ikonami pogodowymi
-oraz strzałkami i wartościami wiatru. Pełne zestawienie czujników zewnętrznych (wilgotność,
-ciśnienie, punkt rosy, UV, wschód/zachód, kierunek i prędkość wiatru) jest w widoku **Czujniki**.
+oraz strzałkami i wartościami wiatru. Pod nagłówkiem jest pasek kolorowych ikon i wartości:
+wiatru, wilgotności, ciśnienia, wschodu i zachodu słońca oraz jakości powietrza AQI z IQAir
+(zielony — dobra, żółty — umiarkowana, czerwony — zła). Pełne zestawienie czujników zewnętrznych
+(wilgotność, ciśnienie, punkt rosy, UV, wschód/zachód, kierunek i prędkość wiatru) jest w widoku **Czujniki**.
 
 Kartę konfiguruje się **w edytorze wizualnym** — wybierasz encje z listy w UI, bez ręcznego
 wklejania YAML-a. Prognozę pobiera sama przez akcję `weather.get_forecasts`, więc nie potrzebujesz
@@ -122,6 +124,8 @@ Grafitowe tło i jasny tekst, kolor pojawia się na wykresach oraz w animowanych
 | Słupki i ramki opadów | `#8fd4ff` (jasnoniebieski) |
 | Pigułki temperatury na wykresie 24 h | ciemne tło, obramowanie `#ff9d2e`, biały tekst |
 | Ikony pogodowe | animowane SVG: słońce `#ffc247`, chmury `#9dc9ff` z białą obwódką, opady `#69c0ff`, śnieg `#dcf3ff`, burza `#ffd447` |
+| Pasek czujników | tła kafelków `#1f1f1f`, obramowanie `#2c2c2c`, ikony kolorowe: wiatr `#8fd4ff`/`#62bcff`, wilgotność `#4fb3ff`, ciśnienie `#8fd4ff` + igła `#ff9d2e`, wschód `#ffc247`, zachód `#ff9d5c` |
+| Jakość powietrza (AQI) | ikona i wartość: dobra ≤50 `#4fd67a`, umiarkowana 51–100 `#ffd23f`, zła >100 `#ff5d5d` |
 
 Animacje ikon (obrót promieni słońca, kołysanie chmury/księżyca, spadające krople i płatki,
 przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
@@ -139,6 +143,7 @@ przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
 | `windspeed` | string | — | Czujnik prędkości wiatru. |
 | `winddir` | string | — | Kierunek wiatru — w stopniach albo tekstowo (`SW`, `S-SW`). |
 | `uv` | string | — | Czujnik indeksu UV. |
+| `air_quality` | string | auto | Encja AQI (np. IQAir/AirVisual). Gdy puste, karta sama wybiera sensor z `device_class: aqi` albo o nazwie zawierającej `air_quality_index`/`aqi`. |
 | `sun_entity` | string | `sun.sun` | Encja słońca (wschód/zachód, dzień/noc dla ikon godzinowych). |
 | `indoor_name` | string | `Salon` | Etykieta pierwszego pokoju. |
 | `indoor_temp` / `indoor_humid` | string | — | Czujniki pierwszego pokoju. |
@@ -154,7 +159,7 @@ przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
 |---|---|---|---|
 | `view` | string | `station` | Który widok pokazuje karta: `station` („24 godziny” — nagłówek, wykres godzinowy i kafle czujników), `daily` („5 dni” — nagłówek, wykres dzienny i kafle statystyk) albo `sensors` (kafle czujników + stacja zewnętrzna). Działają też aliasy `hourly`/`24h` (dla `station`) i `week` (dla `daily`). Karta nie ma zakładek — widok wybierasz raz w konfiguracji i robisz osobny panel na każdy widok. |
 | `show_seconds` | boolean | `true` | Sekundy na zegarze (ten sam duży krój, lekko przygaszone). |
-| `show_sun` | boolean | `true` | Pole zachowane dla zgodności konfiguracji — wschód i zachód słońca pokazuje widok Czujniki. |
+| `show_sun` | boolean | `true` | Wschód i zachód słońca na pasku czujników. |
 | `show_sparkline` | boolean | `true` | Wykresy 24 h w kaflach czujników (wymagają historii w Recorderze). |
 | `hour_count` | number | `8` | Ile godzin na wykresie 24 h (3–12). |
 | `day_count` | number | `5` | Ile dni w prognozie dziennej (1–7). |
@@ -165,8 +170,9 @@ przesuwająca się mgła, błysk pioruna, linie wiatru) są wyłączane przy
 
 Domyślne wartości są pod czytanie z 3 m. Zegar jest największym elementem i jest **pogrubiony**
 (przy prawej krawędzi), temperatura bieżąca drugim i również **pogrubiona** (wycentrowana w lewym
-obszarze nagłówka), pomiędzy nimi data, a kafle czujników mają powiększone wartości i opisy. Wykresy
-automatycznie dobierają największą czcionkę etykiet temperatur i opadów, jaka mieści się
+obszarze nagłówka), pomiędzy nimi data, a kafle czujników mają powiększone wartości i opisy.
+Pasek czujników ma 6 kafelków w jednym rzędzie (wysokość 52 px, ikony 29 px, wartości 22 px).
+Wykresy automatycznie dobierają największą czcionkę etykiet temperatur i opadów, jaka mieści się
 w kolumnach: przy 1024 × 600 to **24 px** dla domyślnych 8 godzin / 5 dni (przy 9–12 godzinach
 lub 7 dniach czcionka zmniejsza się stopniowo).
 Jeśli na Twoim panelu jest za dużo lub za mało miejsca, zmień `clock_size`, `temp_size`
@@ -205,11 +211,12 @@ konsekwencje tej gęstości:
 - **Wysokość jest dobrem rzadkim.** Nagłówek HA i pasek boczny zjadają ~38 px wysokości i ~50 px
   szerokości. Kiosk daje karcie pełne 1024 × 600 px.
 
-Przy 1024 × 600 (3 kafle czujników z wykresami 24 h) widok „24 godziny” ma ~462 px wysokości,
-a z nagłówkiem HA zajmuje ~478 z 562 px dostępnych w podglądzie (zapas ~84 px, brak przewijania).
-W kiosku ten sam widok zajmuje ~478 z 600 px (zapas ~122 px). „5 dni” ma ~436 px, czyli ~452 px
-z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje ~377 z 442 px użytecznych. Rozmiary są
-ograniczone od góry przez `vh`/`vw`: zegar `min(clock_size, 21,5 vh, 13,5 vw)`, temperatura
+Przy 1024 × 600 (3 kafle czujników z wykresami 24 h i paskiem czujników) widok „24 godziny”
+ma ~517 px wysokości, a z nagłówkiem HA zajmuje ~533 z 562 px dostępnych w podglądzie
+(zapas ~29 px, brak przewijania). W kiosku ten sam widok zajmuje ~533 z 600 px (zapas ~67 px).
+„5 dni” ma ~491 px, czyli ~507 px z nagłówkiem HA. Na 800 × 480 (5″) „24 godziny” zajmuje
+~420 z 442 px użytecznych. Rozmiary są ograniczone od góry przez `vh`/`vw`: zegar
+`min(clock_size, 20,5 vh, 13,5 vw)` (na węższych ekranach `11 vw`), temperatura
 `min(temp_size, 13,5 vh, 9 vw)`, a odstępy, ikony, wykresy i kafle skalują się przez `--ps-u`
 (`min(1 px, 0,1667 vh)`).
 
